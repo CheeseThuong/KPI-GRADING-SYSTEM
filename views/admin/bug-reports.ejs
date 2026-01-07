@@ -1,0 +1,192 @@
+<%- include('../partials/header') %>
+
+<div class="container mt-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1><i class="bi bi-bug-fill text-danger"></i> Quản lý Báo cáo Lỗi</h1>
+            <p class="text-muted">Xem và xử lý các báo cáo lỗi từ người dùng</p>
+        </div>
+    </div>
+
+    <!-- Flash Messages -->
+    <% if (success && success.length > 0) { %>
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <%= success %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    <% } %>
+    <% if (error && error.length > 0) { %>
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <%= error %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    <% } %>
+
+    <!-- Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card border-primary">
+                <div class="card-body text-center">
+                    <h3 class="text-primary"><%= bugReports.length %></h3>
+                    <p class="text-muted mb-0">Tổng số báo cáo</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-warning">
+                <div class="card-body text-center">
+                    <h3 class="text-warning"><%= bugReports.filter(b => b.status === 'open').length %></h3>
+                    <p class="text-muted mb-0">Chưa xử lý</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-info">
+                <div class="card-body text-center">
+                    <h3 class="text-info"><%= bugReports.filter(b => b.status === 'in-progress').length %></h3>
+                    <p class="text-muted mb-0">Đang xử lý</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-success">
+                <div class="card-body text-center">
+                    <h3 class="text-success"><%= bugReports.filter(b => b.status === 'resolved' || b.status === 'closed').length %></h3>
+                    <p class="text-muted mb-0">Đã giải quyết</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bug Reports Table -->
+    <div class="card">
+        <div class="card-header">
+            <i class="bi bi-list-ul"></i> Danh sách Báo cáo Lỗi
+        </div>
+        <div class="card-body">
+            <% if (bugReports.length === 0) { %>
+                <div class="text-center py-5">
+                    <i class="bi bi-inbox text-muted" style="font-size: 4rem;"></i>
+                    <p class="text-muted mt-3">Chưa có báo cáo lỗi nào</p>
+                </div>
+            <% } else { %>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Thời gian</th>
+                                <th>Người báo cáo</th>
+                                <th>Email</th>
+                                <th>Tiêu đề</th>
+                                <th>Ưu tiên</th>
+                                <th>Trạng thái</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% bugReports.forEach(report => { %>
+                                <tr>
+                                    <td><small><%= new Date(report.createdAt).toLocaleString('vi-VN') %></small></td>
+                                    <td><%= report.name %></td>
+                                    <td><small><%= report.email %></small></td>
+                                    <td>
+                                        <strong><%= report.title %></strong>
+                                        <button class="btn btn-sm btn-link" onclick="showDescription('<%= report._id %>')">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                        <div id="desc-<%= report._id %>" style="display:none;" class="small text-muted mt-1">
+                                            <%= report.description %>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <% if (report.priority === 'critical') { %>
+                                            <span class="badge bg-danger">Nghiêm trọng</span>
+                                        <% } else if (report.priority === 'high') { %>
+                                            <span class="badge bg-warning">Cao</span>
+                                        <% } else if (report.priority === 'medium') { %>
+                                            <span class="badge bg-info">Trung bình</span>
+                                        <% } else { %>
+                                            <span class="badge bg-secondary">Thấp</span>
+                                        <% } %>
+                                    </td>
+                                    <td>
+                                        <% if (report.status === 'open') { %>
+                                            <span class="badge bg-warning">Chưa xử lý</span>
+                                        <% } else if (report.status === 'in-progress') { %>
+                                            <span class="badge bg-info">Đang xử lý</span>
+                                        <% } else if (report.status === 'resolved') { %>
+                                            <span class="badge bg-success">Đã giải quyết</span>
+                                        <% } else { %>
+                                            <span class="badge bg-secondary">Đã đóng</span>
+                                        <% } %>
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-sm btn-primary" onclick="updateStatus('<%= report._id %>', '<%= report.status %>', `<%= (report.notes || '').replace(/`/g, '\\`').replace(/\n/g, '\\n') %>`)">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                        <form action="/admin/bug-reports/<%= report._id %>/delete" method="POST" style="display:inline;" onsubmit="return confirm('Bạn có chắc muốn xóa báo cáo này?')">
+                                            <button type="submit" class="btn btn-sm btn-danger">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            <% } %>
+        </div>
+    </div>
+</div>
+
+<!-- Update Status Modal -->
+<div class="modal fade" id="updateStatusModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="updateStatusForm" method="POST">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title"><i class="bi bi-pencil-square"></i> Cập nhật Trạng thái</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="statusSelect" class="form-label">Trạng thái</label>
+                        <select class="form-select" id="statusSelect" name="status" required>
+                            <option value="open">Chưa xử lý</option>
+                            <option value="in-progress">Đang xử lý</option>
+                            <option value="resolved">Đã giải quyết</option>
+                            <option value="closed">Đã đóng</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="notesTextarea" class="form-label">Ghi chú</label>
+                        <textarea class="form-control" id="notesTextarea" name="notes" rows="3" placeholder="Thêm ghi chú về cách xử lý..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Cập nhật</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function showDescription(id) {
+    const desc = document.getElementById('desc-' + id);
+    desc.style.display = desc.style.display === 'none' ? 'block' : 'none';
+}
+
+function updateStatus(id, currentStatus, currentNotes) {
+    const form = document.getElementById('updateStatusForm');
+    form.action = '/admin/bug-reports/' + id + '/status';
+    document.getElementById('statusSelect').value = currentStatus;
+    document.getElementById('notesTextarea').value = currentNotes;
+    new bootstrap.Modal(document.getElementById('updateStatusModal')).show();
+}
+</script>
+
+<%- include('../partials/footer') %>

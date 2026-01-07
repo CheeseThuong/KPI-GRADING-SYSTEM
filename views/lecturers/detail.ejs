@@ -1,0 +1,164 @@
+<%- include('../partials/header.ejs') %>
+<%- include('../partials/navbar.ejs') %>
+
+<div class="container mt-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a href="/lecturers">Giảng viên</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Chi tiết</li>
+        </ol>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1 class="display-6 fw-bold">
+                <i class="bi bi-person-circle"></i> Chi tiết Giảng viên
+            </h1>
+        </div>
+        <div class="col-md-4 text-md-end">
+            <a href="/lecturers" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Quay lại
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Lecturer Information Card -->
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header" style="background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);">
+                    <h5 class="mb-0" style="color: white;"><i class="bi bi-info-circle"></i> Thông tin cơ bản</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <h3 class="mb-2"><%= lecturer.name %></h3>
+                        <% if (lecturer.degree) { %>
+                            <span class="badge bg-success fs-6"><%= lecturer.degree %></span>
+                        <% } %>
+                    </div>
+                    
+                    <table class="table table-borderless">
+                        <tbody>
+                            <tr>
+                                <td class="fw-bold" style="width: 40%;"><i class="bi bi-building"></i> Khoa:</td>
+                                <td><%= lecturer.department %></td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold"><i class="bi bi-briefcase"></i> Chức vụ:</td>
+                                <td><%= lecturer.position || 'Chưa cập nhật' %></td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold"><i class="bi bi-envelope"></i> Email:</td>
+                                <td><a href="mailto:<%= lecturer.email %>"><%= lecturer.email %></a></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- KPI Information Card -->
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+                    <h5 class="mb-0" style="color: white;"><i class="bi bi-bar-chart"></i> Thông tin KPI</h5>
+                </div>
+                <div class="card-body">
+                    <% if (typeof kpi !== 'undefined' && kpi) { %>
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="text-muted">Giờ giảng dạy</span>
+                                <span class="fs-4 fw-bold text-primary"><%= kpi.teaching_hours %> giờ</span>
+                            </div>
+                            <div class="progress mb-3" style="height: 10px;">
+                                <div class="progress-bar bg-primary" role="progressbar" style="width: <%= Math.min((kpi.teaching_hours / 200) * 100, 100) %>%"></div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="text-muted">Bài nghiên cứu</span>
+                                <span class="fs-4 fw-bold text-success"><%= kpi.research_papers %> bài</span>
+                            </div>
+                            <div class="progress mb-3" style="height: 10px;">
+                                <div class="progress-bar bg-success" role="progressbar" style="width: <%= Math.min((kpi.research_papers / 10) * 100, 100) %>%"></div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="text-muted">Tổng điểm KPI</span>
+                                <span class="fs-3 fw-bold text-warning"><%= kpi.total_score %> điểm</span>
+                            </div>
+                            <div class="progress" style="height: 15px;">
+                                <div class="progress-bar bg-warning" role="progressbar" style="width: <%= (kpi.total_score) %>%"><%= kpi.total_score %>%</div>
+                            </div>
+                        </div>
+
+                        <hr>
+
+                        <div class="text-center">
+                            <% 
+                            let rating = 'Trung bình';
+                            let badgeClass = 'bg-secondary';
+                            if (kpi.total_score >= 90) {
+                                rating = 'Xuất sắc';
+                                badgeClass = 'bg-danger';
+                            } else if (kpi.total_score >= 80) {
+                                rating = 'Tốt';
+                                badgeClass = 'bg-success';
+                            } else if (kpi.total_score >= 70) {
+                                rating = 'Khá';
+                                badgeClass = 'bg-info';
+                            }
+                            %>
+                            <h5>Xếp loại: <span class="badge <%= badgeClass %> fs-5"><%= rating %></span></h5>
+                        </div>
+                    <% } else { %>
+                        <div class="alert alert-warning" role="alert">
+                            <i class="bi bi-exclamation-triangle"></i> Chưa có dữ liệu đánh giá KPI
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                        <a href="/grades/export/<%= lecturer._id %>" class="btn btn-danger btn-lg" target="_blank">
+                            <i class="bi bi-file-pdf"></i> Xuất báo cáo PDF
+                        </a>
+                        <a href="/lecturers/edit/<%= lecturer._id %>" class="btn btn-warning btn-lg">
+                            <i class="bi bi-pencil"></i> Chỉnh sửa thông tin
+                        </a>
+                        <button class="btn btn-outline-danger btn-lg" onclick="confirmDelete('<%= lecturer._id %>')">
+                            <i class="bi bi-trash"></i> Xóa giảng viên
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function confirmDelete(id) {
+    if (confirm('Bạn có chắc chắn muốn xóa giảng viên này? Hành động này không thể hoàn tác!')) {
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = `/lecturers/delete/${id}`;
+        document.body.appendChild(form);
+        form.submit();
+    }
+}
+</script>
+
+<%- include('../partials/footer.ejs') %>

@@ -1,0 +1,366 @@
+<%- include('../partials/header.ejs') %>
+<%- include('../partials/navbar.ejs') %>
+
+<div class="container mt-5 mb-5">
+    <!-- Page Header -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card shadow-custom" style="background: #ffffff; color: #000000; border: 2px solid #000000;">
+                <div class="card-body py-4">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h1 class="display-5 fw-bold mb-2">
+                                <i class="bi bi-bar-chart-fill"></i> Quản lý KPI
+                            </h1>
+                            <p class="mb-0 lead">Danh sách KPI của Giảng viên Đại học Thái Bình Dương</p>
+                        </div>
+                        <div class="col-md-4 text-md-end">
+                            <a href="/kpis/create" class="btn btn-primary btn-lg fw-bold">
+                                <i class="bi bi-plus-circle"></i> Thêm KPI mới
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-6 col-lg-3">
+            <div class="card stat-card success shadow-custom h-100">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2 text-muted"><i class="bi bi-plus-circle"></i> Tổng KPI</h6>
+                    <h2 class="card-title mb-0 fw-bold" style="color: #333333; font-size: 2.2rem;"><%= kpis.length %></h2>
+                    <small class="text-muted mt-2 d-block">KPI được tạo</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card stat-card primary shadow-custom h-100">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2 text-muted"><i class="bi bi-clock"></i> Giờ giảng dạy</h6>
+                    <h2 class="card-title mb-0 fw-bold" style="color: #000000; font-size: 2.2rem;"><%= kpis.reduce((sum, k) => sum + (k.teaching_hours || 0), 0) %></h2>
+                    <small class="text-muted mt-2 d-block">Tổng cộng</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card stat-card info shadow-custom h-100">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2 text-muted"><i class="bi bi-file-text"></i> Bài nghiên cứu</h6>
+                    <h2 class="card-title mb-0 fw-bold" style="color: #444444; font-size: 2.2rem;"><%= kpis.reduce((sum, k) => sum + (k.research_papers || 0), 0) %></h2>
+                    <small class="text-muted mt-2 d-block">Tổng cộng</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card stat-card warning shadow-custom h-100">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2 text-muted"><i class="bi bi-star"></i> Điểm TB</h6>
+                    <h2 class="card-title mb-0 fw-bold" style="color: #666666; font-size: 2.2rem;"><%= (kpis.reduce((sum, k) => sum + (k.total_score || 0), 0) / (kpis.length || 1)).toFixed(1) %></h2>
+                    <small class="text-muted mt-2 d-block">Trung bình</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- KPI Table -->
+    <div class="card shadow-custom">
+        <div class="card-header" style="background: #000000;">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h5 class="mb-0 text-white fw-bold"><i class="bi bi-table"></i> Danh sách chi tiết</h5>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <div class="input-group input-group-sm" style="max-width: 300px; float: right;">
+                        <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                        <input type="text" class="form-control border-0" placeholder="Tìm kiếm KPI..." id="searchInput">
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped mb-0" id="kpiTable">
+                    <thead style="background: #000000; color: white;">
+                        <tr>
+                            <th>#</th>
+                            <th>Tên Giảng viên</th>
+                            <th><i class="bi bi-clock"></i> Giờ GD</th>
+                            <th><i class="bi bi-file-text"></i> Bài NC</th>
+                            <th><i class="bi bi-star-fill"></i> Điểm</th>
+                            <th>Trạng thái</th>
+                            <th class="text-center">Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (kpis && kpis.length > 0) { %>
+                            <% kpis.forEach(function(kpi, index) { %>
+                                <tr>
+                                    <td><strong><%= index + 1 %></strong></td>
+                                    <td>
+                                        <strong><%= kpi.lecturer_name %></strong>
+                                        <br>
+                                        <small class="text-muted">ID: <%= kpi._id.toString().substring(0, 8) %>...</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge badge-primary"><%= kpi.teaching_hours || 0 %> giờ</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge badge-info"><%= kpi.research_papers || 0 %> bài</span>
+                                    </td>
+                                    <td>
+                                        <% if (kpi.total_score >= 8.5) { %>
+                                            <span class="badge badge-success" style="font-size: 0.9rem;">
+                                                <i class="bi bi-star-fill"></i> <%= kpi.total_score.toFixed(2) %>
+                                            </span>
+                                        <% } else if (kpi.total_score >= 7) { %>
+                                            <span class="badge badge-warning text-dark" style="font-size: 0.9rem;">
+                                                <%= kpi.total_score.toFixed(2) %>
+                                            </span>
+                                        <% } else { %>
+                                            <span class="badge badge-danger" style="font-size: 0.9rem;">
+                                                <%= kpi.total_score.toFixed(2) %>
+                                            </span>
+                                        <% } %>
+                                    </td>
+                                    <td>
+                                        <% if (kpi.status === 'completed') { %>
+                                            <span class="badge badge-success"><i class="bi bi-check-circle"></i> Hoàn thành</span>
+                                        <% } else if (kpi.status === 'pending') { %>
+                                            <span class="badge badge-warning text-dark"><i class="bi bi-hourglass"></i> Chờ xử lý</span>
+                                        <% } else { %>
+                                            <span class="badge bg-secondary"><i class="bi bi-question-circle"></i> Chưa xác định</span>
+                                        <% } %>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <a href="/kpis/evaluate/<%= kpi._id %>" class="btn btn-warning" title="Đánh giá">
+                                                <i class="bi bi-pencil-square"></i>
+                                            </a>
+                                            <a href="/kpis/edit/<%= kpi._id %>" class="btn btn-info" title="Chỉnh sửa">
+                                                <i class="bi bi-gear"></i>
+                                            </a>
+                                            <button type="button" class="btn btn-danger" title="Xóa" onclick="confirmDelete('<%= kpi._id %>')">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <% }); %>
+                        <% } else { %>
+                            <tr>
+                                <td colspan="7" class="text-center py-5">
+                                    <i class="bi bi-inbox fs-1 text-muted"></i>
+                                    <p class="text-muted mt-3 fs-5">Chưa có KPI nào. Hãy thêm mới!</p>
+                                </td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card-footer bg-light">
+            <small class="text-muted">
+                <i class="bi bi-info-circle"></i> Hiển thị <%= kpis.length %> KPI
+            </small>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Script -->
+<script>
+function confirmDelete(id) {
+    if (confirm('Bạn có chắc chắn muốn xóa KPI này?')) {
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = `/kpis/delete/${id}`;
+        document.body.appendChild(form);
+        form.submit();
+    }
+}
+
+// Search Filter
+document.getElementById('searchInput')?.addEventListener('keyup', function() {
+    const filter = this.value.toLowerCase();
+    const rows = document.querySelectorAll('#kpiTable tbody tr');
+    
+    rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        row.style.display = text.includes(filter) ? '' : 'none';
+    });
+});
+</script>
+
+<!-- Removed duplicate footer include - footer should only appear at the end of the file -->
+
+    <!-- Statistics Cards -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-6 col-lg-3">
+            <div class="card stat-card success shadow-custom h-100">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2 text-muted"><i class="bi bi-plus-circle"></i> Tổng KPI</h6>
+                    <h2 class="card-title mb-0 fw-bold" style="color: #11998e; font-size: 2.2rem;"><%= kpis.length %></h2>
+                    <small class="text-muted mt-2 d-block">KPI được tạo</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card stat-card primary shadow-custom h-100">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2 text-muted"><i class="bi bi-clock"></i> Giờ giảng dạy</h6>
+                    <h2 class="card-title mb-0 fw-bold" style="color: #007bff; font-size: 2.2rem;"><%= kpis.reduce((sum, k) => sum + (k.teaching_hours || 0), 0) %></h2>
+                    <small class="text-muted mt-2 d-block">Tổng cộng</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card stat-card info shadow-custom h-100">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2 text-muted"><i class="bi bi-file-text"></i> Bài nghiên cứu</h6>
+                    <h2 class="card-title mb-0 fw-bold" style="color: #17a2b8; font-size: 2.2rem;"><%= kpis.reduce((sum, k) => sum + (k.research_papers || 0), 0) %></h2>
+                    <small class="text-muted mt-2 d-block">Tổng cộng</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card stat-card warning shadow-custom h-100">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2 text-muted"><i class="bi bi-star"></i> Điểm TB</h6>
+                    <h2 class="card-title mb-0 fw-bold" style="color: #ffc107; font-size: 2.2rem;"><%= (kpis.reduce((sum, k) => sum + (k.total_score || 0), 0) / (kpis.length || 1)).toFixed(1) %></h2>
+                    <small class="text-muted mt-2 d-block">Trung bình</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- KPI Table -->
+    <div class="card shadow-custom">
+        <div class="card-header" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h5 class="mb-0 text-white fw-bold"><i class="bi bi-table"></i> Danh sách chi tiết</h5>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <div class="input-group input-group-sm" style="max-width: 300px; float: right;">
+                        <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                        <input type="text" class="form-control border-0" placeholder="Tìm kiếm KPI..." id="searchInput">
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped mb-0" id="kpiTable">
+                    <thead style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); color: white;">
+                        <tr>
+                            <th>#</th>
+                            <th>Tên Giảng viên</th>
+                            <th><i class="bi bi-clock"></i> Giờ GD</th>
+                            <th><i class="bi bi-file-text"></i> Bài NC</th>
+                            <th><i class="bi bi-star-fill"></i> Điểm</th>
+                            <th>Trạng thái</th>
+                            <th class="text-center">Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (kpis && kpis.length > 0) { %>
+                            <% kpis.forEach(function(kpi, index) { %>
+                                <tr>
+                                    <td><strong><%= index + 1 %></strong></td>
+                                    <td>
+                                        <strong><%= kpi.lecturer_name %></strong>
+                                        <br>
+                                        <small class="text-muted">ID: <%= kpi._id.toString().substring(0, 8) %>...</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-primary"><%= kpi.teaching_hours || 0 %> giờ</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info"><%= kpi.research_papers || 0 %> bài</span>
+                                    </td>
+                                    <td>
+                                        <% if (kpi.total_score >= 8.5) { %>
+                                            <span class="badge" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); font-size: 0.9rem;">
+                                                <i class="bi bi-star-fill"></i> <%= kpi.total_score.toFixed(2) %>
+                                            </span>
+                                        <% } else if (kpi.total_score >= 7) { %>
+                                            <span class="badge bg-warning text-dark" style="font-size: 0.9rem;">
+                                                <%= kpi.total_score.toFixed(2) %>
+                                            </span>
+                                        <% } else { %>
+                                            <span class="badge bg-danger" style="font-size: 0.9rem;">
+                                                <%= kpi.total_score.toFixed(2) %>
+                                            </span>
+                                        <% } %>
+                                    </td>
+                                    <td>
+                                        <% if (kpi.status === 'completed') { %>
+                                            <span class="badge bg-success"><i class="bi bi-check-circle"></i> Hoàn thành</span>
+                                        <% } else if (kpi.status === 'pending') { %>
+                                            <span class="badge bg-warning text-dark"><i class="bi bi-hourglass"></i> Chờ xử lý</span>
+                                        <% } else { %>
+                                            <span class="badge bg-secondary"><i class="bi bi-question-circle"></i> Chưa xác định</span>
+                                        <% } %>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <a href="/kpis/evaluate/<%= kpi._id %>" class="btn btn-warning" title="Đánh giá">
+                                                <i class="bi bi-pencil-square"></i>
+                                            </a>
+                                            <a href="/kpis/edit/<%= kpi._id %>" class="btn btn-info" title="Chỉnh sửa">
+                                                <i class="bi bi-gear"></i>
+                                            </a>
+                                            <button type="button" class="btn btn-danger" title="Xóa" onclick="confirmDelete('<%= kpi._id %>')">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <% }); %>
+                        <% } else { %>
+                            <tr>
+                                <td colspan="7" class="text-center py-5">
+                                    <i class="bi bi-inbox fs-1 text-muted"></i>
+                                    <p class="text-muted mt-3 fs-5">Chưa có KPI nào. Hãy thêm mới!</p>
+                                </td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card-footer bg-light">
+            <small class="text-muted">
+                <i class="bi bi-info-circle"></i> Hiển thị <%= kpis.length %> KPI
+            </small>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Script -->
+<script>
+function confirmDelete(id) {
+    if (confirm('Bạn có chắc chắn muốn xóa KPI này?')) {
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = `/kpis/delete/${id}`;
+        document.body.appendChild(form);
+        form.submit();
+    }
+}
+
+// Search Filter
+document.getElementById('searchInput')?.addEventListener('keyup', function() {
+    const filter = this.value.toLowerCase();
+    const rows = document.querySelectorAll('#kpiTable tbody tr');
+    
+    rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        row.style.display = text.includes(filter) ? '' : 'none';
+    });
+});
+</script>
+
+<%- include('../partials/footer.ejs') %>

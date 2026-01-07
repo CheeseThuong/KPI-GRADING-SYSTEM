@@ -1,0 +1,397 @@
+<%- include('../partials/header.ejs') %>
+<%- include('../partials/navbar.ejs') %>
+
+<div class="container mt-5 mb-5">
+    <!-- Flash Messages -->
+    <% if (typeof success !== 'undefined' && success && success.length > 0) { %>
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>
+            <strong>Thành công!</strong> <%= success %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    <% } %>
+    
+    <% if (typeof error !== 'undefined' && error && error.length > 0) { %>
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i>
+            <strong>Lỗi!</strong> <%= error %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    <% } %>
+
+    <!-- Page Header -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card shadow-custom" style="background: #ffffff; color: #000000; border: 2px solid #000000;">
+                <div class="card-body py-4">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h1 class="display-5 fw-bold mb-2">
+                                <i class="bi bi-clipboard-data"></i> Quản lý Điểm số
+                            </h1>
+                            <p class="mb-0 lead">Chấm điểm và quản lý đánh giá KPI giảng viên</p>
+                        </div>
+                        <div class="col-md-4 text-md-end">
+                            <a href="/grades/create" class="btn btn-primary btn-lg fw-bold">
+                                <i class="bi bi-plus-circle"></i> Thêm điểm mới
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-6 col-lg-3">
+            <div class="card stat-card warning shadow-custom h-100">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2 text-muted"><i class="bi bi-list-check"></i> Tổng đánh giá</h6>
+                    <h2 class="card-title mb-0 fw-bold" style="color: #666666; font-size: 2.2rem;"><%= grades.length %></h2>
+                    <small class="text-muted mt-2 d-block">Lần chấm điểm</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card stat-card success shadow-custom h-100">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2 text-muted"><i class="bi bi-star-fill"></i> Điểm trung bình</h6>
+                    <h2 class="card-title mb-0 fw-bold" style="color: #333333; font-size: 2.2rem;">
+                        <%= (grades.reduce((sum, g) => sum + (g.total_score || 0), 0) / (grades.length || 1)).toFixed(1) %>
+                    </h2>
+                    <small class="text-muted mt-2 d-block">Tính trên tất cả</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card stat-card primary shadow-custom h-100">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2 text-muted"><i class="bi bi-trophy"></i> Xuất sắc (≥8.5)</h6>
+                    <h2 class="card-title mb-0 fw-bold" style="color: #000000; font-size: 2.2rem;">
+                        <%= grades.filter(g => g.total_score >= 8.5).length %>
+                    </h2>
+                    <small class="text-muted mt-2 d-block">Bộ chỉ số tốt</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card stat-card info shadow-custom h-100">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2 text-muted"><i class="bi bi-graph-up"></i> Đạt tiêu chuẩn</h6>
+                    <h2 class="card-title mb-0 fw-bold" style="color: #444444; font-size: 2.2rem;">
+                        <%= grades.filter(g => g.total_score >= 5).length %>
+                    </h2>
+                    <small class="text-muted mt-2 d-block">Từ 5.0 trở lên</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Grades Table -->
+    <div class="card shadow-custom">
+        <div class="card-header" style="background: #000000;">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h5 class="mb-0 text-white fw-bold"><i class="bi bi-table"></i> Danh sách chi tiết</h5>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <div class="input-group input-group-sm" style="max-width: 300px; float: right;">
+                        <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                        <input type="text" class="form-control border-0" placeholder="Tìm kiếm..." id="searchInput">
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped mb-0" id="gradesTable">
+                    <thead style="background: #000000; color: white;">
+                        <tr>
+                            <th>#</th>
+                            <th>Tên giảng viên</th>
+                            <th>Môn học</th>
+                            <th><i class="bi bi-star-fill"></i> Điểm</th>
+                            <th>Xếp loại</th>
+                            <th>Ghi chú</th>
+                            <th class="text-center">Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (grades && grades.length > 0) { %>
+                            <% grades.forEach(function(grade, index) { %>
+                                <tr>
+                                    <td><strong><%= index + 1 %></strong></td>
+                                    <td>
+                                        <% if (grade.lecturer) { %>
+                                            <strong style="color: #1e3a8a;"><%= grade.lecturer.name %></strong>
+                                            <br>
+                                            <small class="text-muted"><%= grade.lecturer.department || 'Chưa có thông tin' %></small>
+                                        <% } else { %>
+                                            <span class="text-danger"><i class="bi bi-exclamation-triangle"></i> <strong>Lỗi: Không tìm thấy giảng viên</strong></span>
+                                        <% } %>
+                                    </td>
+                                    <td><small><%= grade.teaching_hours || 0 %> giờ / <%= grade.research_papers || 0 %> bài</small></td>
+                                    <td>
+                                        <% if (grade.total_score >= 8.5) { %>
+                                            <span class="badge badge-success" style="font-size: 0.95rem;">
+                                                <i class="bi bi-star-fill"></i> <%= grade.total_score.toFixed(2) %>
+                                            </span>
+                                        <% } else if (grade.total_score >= 7) { %>
+                                            <span class="badge badge-primary" style="font-size: 0.95rem;">
+                                                <%= grade.total_score.toFixed(2) %>
+                                            </span>
+                                        <% } else if (grade.total_score >= 5) { %>
+                                            <span class="badge badge-warning text-dark" style="font-size: 0.95rem;">
+                                                <%= grade.total_score.toFixed(2) %>
+                                            </span>
+                                        <% } else { %>
+                                            <span class="badge badge-danger" style="font-size: 0.95rem;">
+                                                <%= grade.total_score.toFixed(2) %>
+                                            </span>
+                                        <% } %>
+                                    </td>
+                                    <td>
+                                        <% if (grade.total_score >= 8.5) { %>
+                                            <span class="badge badge-success">Xuất sắc</span>
+                                        <% } else if (grade.total_score >= 7) { %>
+                                            <span class="badge badge-primary">Tốt</span>
+                                        <% } else if (grade.total_score >= 5) { %>
+                                            <span class="badge badge-warning text-dark">Bình thường</span>
+                                        <% } else { %>
+                                            <span class="badge badge-danger">Yếu</span>
+                                        <% } %>
+                                    </td>
+                                    <td><small><%= grade.notes || grade.note || '-' %></small></td>
+                                    <td class="text-center">
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <a href="/grades/edit/<%= grade._id %>" class="btn btn-warning" title="Chỉnh sửa">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <button type="button" class="btn btn-danger" title="Xóa" onclick="confirmDelete('<%= grade._id %>')">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <% }); %>
+                        <% } else { %>
+                            <tr>
+                                <td colspan="7" class="text-center py-5">
+                                    <i class="bi bi-inbox fs-1 text-muted"></i>
+                                    <p class="text-muted mt-3 fs-5">Chưa có đánh giá nào. Hãy thêm mới!</p>
+                                </td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card-footer bg-light">
+            <small class="text-muted">
+                <i class="bi bi-info-circle"></i> Hiển thị <%= grades.length %> đánh giá
+            </small>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Script -->
+<script>
+function confirmDelete(id) {
+    if (confirm('Bạn có chắc chắn muốn xóa đánh giá này?')) {
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = `/grades/delete/${id}`;
+        document.body.appendChild(form);
+        form.submit();
+    }
+}
+
+// Search Filter
+document.getElementById('searchInput')?.addEventListener('keyup', function() {
+    const filter = this.value.toLowerCase();
+    const rows = document.querySelectorAll('#gradesTable tbody tr');
+    
+    rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        row.style.display = text.includes(filter) ? '' : 'none';
+    });
+});
+</script>
+
+<!-- Removed duplicate footer include - footer should only appear at the end of the file -->
+
+    <!-- Statistics Cards -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-6 col-lg-3">
+            <div class="card stat-card warning shadow-custom h-100">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2 text-muted"><i class="bi bi-list-check"></i> Tổng đánh giá</h6>
+                    <h2 class="card-title mb-0 fw-bold" style="color: #ffc107; font-size: 2.2rem;"><%= grades.length %></h2>
+                    <small class="text-muted mt-2 d-block">Lần chấm điểm</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card stat-card success shadow-custom h-100">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2 text-muted"><i class="bi bi-star-fill"></i> Điểm trung bình</h6>
+                    <h2 class="card-title mb-0 fw-bold" style="color: #11998e; font-size: 2.2rem;">
+                        <%= (grades.reduce((sum, g) => sum + (g.total_score || 0), 0) / (grades.length || 1)).toFixed(1) %>
+                    </h2>
+                    <small class="text-muted mt-2 d-block">Tính trên tất cả</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card stat-card primary shadow-custom h-100">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2 text-muted"><i class="bi bi-trophy"></i> Xuất sắc (≥8.5)</h6>
+                    <h2 class="card-title mb-0 fw-bold" style="color: #007bff; font-size: 2.2rem;">
+                        <%= grades.filter(g => g.total_score >= 8.5).length %>
+                    </h2>
+                    <small class="text-muted mt-2 d-block">Bộ chỉ số tốt</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card stat-card info shadow-custom h-100">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2 text-muted"><i class="bi bi-graph-up"></i> Đạt tiêu chuẩn</h6>
+                    <h2 class="card-title mb-0 fw-bold" style="color: #17a2b8; font-size: 2.2rem;">
+                        <%= grades.filter(g => g.total_score >= 5).length %>
+                    </h2>
+                    <small class="text-muted mt-2 d-block">Từ 5.0 trở lên</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Grades Table -->
+    <div class="card shadow-custom">
+        <div class="card-header" style="background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h5 class="mb-0 text-white fw-bold"><i class="bi bi-table"></i> Danh sách chi tiết</h5>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <div class="input-group input-group-sm" style="max-width: 300px; float: right;">
+                        <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                        <input type="text" class="form-control border-0" placeholder="Tìm kiếm..." id="searchInput">
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped mb-0" id="gradesTable">
+                    <thead style="background: linear-gradient(135deg, #f6d365 0%, #fda085 100%); color: white;">
+                        <tr>
+                            <th>#</th>
+                            <th>Tên giảng viên</th>
+                            <th>Môn học</th>
+                            <th><i class="bi bi-star-fill"></i> Điểm</th>
+                            <th>Xếp loại</th>
+                            <th>Ghi chú</th>
+                            <th class="text-center">Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (grades && grades.length > 0) { %>
+                            <% grades.forEach(function(grade, index) { %>
+                                <tr>
+                                    <td><strong><%= index + 1 %></strong></td>
+                                    <td>
+                                        <strong><%= grade.lecturer ? grade.lecturer.name : 'N/A' %></strong>
+                                        <br>
+                                        <small class="text-muted"><%= grade.lecturer ? grade.lecturer.department : '' %></small>
+                                    </td>
+                                    <td><small><%= grade.teaching_hours || 0 %> giờ / <%= grade.research_papers || 0 %> bài</small></td>
+                                    <td>
+                                        <% if (grade.total_score >= 8.5) { %>
+                                            <span class="badge" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); font-size: 0.95rem;">
+                                                <i class="bi bi-star-fill"></i> <%= grade.total_score.toFixed(2) %>
+                                            </span>
+                                        <% } else if (grade.total_score >= 7) { %>
+                                            <span class="badge bg-success" style="font-size: 0.95rem;">
+                                                <%= grade.total_score.toFixed(2) %>
+                                            </span>
+                                        <% } else if (grade.total_score >= 5) { %>
+                                            <span class="badge bg-warning text-dark" style="font-size: 0.95rem;">
+                                                <%= grade.total_score.toFixed(2) %>
+                                            </span>
+                                        <% } else { %>
+                                            <span class="badge bg-danger" style="font-size: 0.95rem;">
+                                                <%= grade.total_score.toFixed(2) %>
+                                            </span>
+                                        <% } %>
+                                    </td>
+                                    <td>
+                                        <% if (grade.total_score >= 8.5) { %>
+                                            <span class="badge" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);">Xuất sắc</span>
+                                        <% } else if (grade.total_score >= 7) { %>
+                                            <span class="badge bg-success">Tốt</span>
+                                        <% } else if (grade.total_score >= 5) { %>
+                                            <span class="badge bg-warning text-dark">Bình thường</span>
+                                        <% } else { %>
+                                            <span class="badge bg-danger">Yếu</span>
+                                        <% } %>
+                                    </td>
+                                    <td><small><%= grade.notes || '-' %></small></td>
+                                    <td class="text-center">
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <a href="/grades/edit/<%= grade._id %>" class="btn btn-warning" title="Chỉnh sửa">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <button type="button" class="btn btn-danger" title="Xóa" onclick="confirmDelete('<%= grade._id %>')">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <% }); %>
+                        <% } else { %>
+                            <tr>
+                                <td colspan="7" class="text-center py-5">
+                                    <i class="bi bi-inbox fs-1 text-muted"></i>
+                                    <p class="text-muted mt-3 fs-5">Chưa có đánh giá nào. Hãy thêm mới!</p>
+                                </td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card-footer bg-light">
+            <small class="text-muted">
+                <i class="bi bi-info-circle"></i> Hiển thị <%= grades.length %> đánh giá
+            </small>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Script -->
+<script>
+function confirmDelete(id) {
+    if (confirm('Bạn có chắc chắn muốn xóa đánh giá này?')) {
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = `/grades/delete/${id}`;
+        document.body.appendChild(form);
+        form.submit();
+    }
+}
+
+// Search Filter
+document.getElementById('searchInput')?.addEventListener('keyup', function() {
+    const filter = this.value.toLowerCase();
+    const rows = document.querySelectorAll('#gradesTable tbody tr');
+    
+    rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        row.style.display = text.includes(filter) ? '' : 'none';
+    });
+});
+</script>
+
+<%- include('../partials/footer.ejs') %>

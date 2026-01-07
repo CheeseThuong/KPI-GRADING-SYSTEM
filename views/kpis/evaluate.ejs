@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đánh Giá KPI</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <%- include('../../partials/header.ejs') %>
+    <%- include('../../partials/navbar.ejs') %>
+
+    <div class="container">
+        <h1>Đánh Giá KPI cho Giảng Viên</h1>
+        <form action="/kpis/evaluate" method="POST">
+            <div class="form-group">
+                <label for="lecturer_name">Tên Giảng Viên:</label>
+                <input type="text" id="lecturer_name" name="lecturer_name" required>
+            </div>
+            <div class="form-group">
+                <label for="teaching_hours">Số Giờ Giảng Dạy:</label>
+                <input type="number" id="teaching_hours" name="teaching_hours" required>
+            </div>
+            <div class="form-group">
+                <label for="research_papers">Số Bài Nghiên Cứu:</label>
+                <input type="number" id="research_papers" name="research_papers" required>
+            </div>
+            <div class="form-group">
+                <button type="submit">Đánh Giá</button>
+            </div>
+        </form>
+    </div>
+
+    <%- include('../../partials/footer.ejs') %>
+</body>
+</html>

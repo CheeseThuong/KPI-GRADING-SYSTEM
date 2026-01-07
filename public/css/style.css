@@ -1,0 +1,583 @@
+/* 
+    KPI Grading System
+    Màu chủ đạo: Xanh Navy (#1e3a8a), Cam (#f97316), Trắng
+*/
+
+/* =============== GLOBAL STYLES =============== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --primary-blue: #1e3a8a;
+    --secondary-blue: #3b82f6;
+    --accent-orange: #f97316;
+    --light-blue: #dbeafe;
+    --dark-navy: #0f172a;
+    --success-green: #10b981;
+    --warning-yellow: #fbbf24;
+}
+
+body {
+    font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+    min-height: 100vh;
+    color: #1e293b;
+    margin: 0;
+    padding: 0;
+    position: relative;
+}
+
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: url('data:image/svg+xml,<svg width="60" height="60" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M 60 0 L 0 0 0 60" fill="none" stroke="rgba(30, 58, 138, 0.03)" stroke-width="1"/></pattern></defs><rect width="100%" height="100%" fill="url(%23grid)" /></svg>');
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* =============== NAVBAR STYLES =============== */
+.navbar {
+    box-shadow: 0 4px 12px rgba(30, 58, 138, 0.15);
+    background: linear-gradient(135deg, var(--primary-blue) 0%, var(--dark-navy) 100%) !important;
+    border-bottom: 3px solid var(--accent-orange);
+    backdrop-filter: blur(10px);
+    position: relative;
+    z-index: 1000;
+}
+
+.navbar-brand {
+    font-weight: 700;
+    font-size: 1.5rem;
+    letter-spacing: 0.5px;
+    color: #ffffff !important;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.3s ease;
+}
+
+.navbar-brand i {
+    color: var(--accent-orange);
+    font-size: 1.8rem;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+}
+
+.navbar-brand:hover {
+    color: var(--light-blue) !important;
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+}
+
+.nav-link {
+    margin: 0 5px;
+    transition: all 0.3s ease !important;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.9) !important;
+    border-radius: 6px;
+    padding: 8px 16px !important;
+}
+
+.nav-link:hover {
+    color: #ffffff !important;
+    background: rgba(249, 115, 22, 0.2);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(249, 115, 22, 0.3);
+}
+
+.nav-link.active {
+    background: var(--accent-orange);
+    color: #ffffff !important;
+}
+
+/* =============== CONTAINER & MAIN =============== */
+.container {
+    background-color: transparent;
+    position: relative;
+    z-index: 1;
+}
+
+main {
+    min-height: calc(100vh - 200px);
+}
+
+/* =============== HEADINGS =============== */
+h1, h2, h3, h4, h5, h6 {
+    color: var(--primary-blue);
+    font-weight: 700;
+    margin-bottom: 1rem;
+}
+
+h1 {
+    font-size: 2.5rem;
+    color: var(--primary-blue);
+    text-shadow: 2px 2px 4px rgba(30, 58, 138, 0.1);
+}
+
+h2 {
+    color: var(--primary-blue);
+    border-bottom: 3px solid var(--accent-orange);
+    padding-bottom: 10px;
+}
+
+/* =============== CARD STYLES =============== */
+.card {
+    border: none !important;
+    border-radius: 12px !important;
+    background: white;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(30, 58, 138, 0.08);
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 24px rgba(30, 58, 138, 0.15) !important;
+}
+
+.card-header {
+    background: linear-gradient(135deg, var(--primary-blue) 0%, var(--secondary-blue) 100%) !important;
+    color: white !important;
+    border-bottom: 3px solid var(--accent-orange) !important;
+    font-weight: 600;
+    padding: 1rem 1.5rem;
+}
+
+.card-body {
+    padding: 1.5rem;
+}
+
+.card-footer {
+    background-color: #f8fafc !important;
+    border-top: 1px solid #e2e8f0 !important;
+}
+
+/* Stat Cards */
+.stat-card {
+    border-left: 4px solid var(--primary-blue);
+    position: relative;
+    overflow: hidden;
+    background: white;
+    transition: all 0.3s ease;
+}
+
+.stat-card::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -50px;
+    width: 150px;
+    height: 150px;
+    background: radial-gradient(circle, rgba(30, 58, 138, 0.05) 0%, transparent 70%);
+    border-radius: 50%;
+    transition: all 0.3s ease;
+}
+
+.stat-card:hover::before {
+    transform: scale(1.2);
+}
+
+.stat-card.primary {
+    border-left-color: var(--primary-blue);
+}
+
+.stat-card.success {
+    border-left-color: var(--success-green);
+}
+
+.stat-card.warning {
+    border-left-color: var(--accent-orange);
+}
+
+.stat-card.danger {
+    border-left-color: #ef4444;
+}
+
+.stat-card.info {
+    border-left-color: var(--secondary-blue);
+}
+
+/* =============== BUTTONS =============== */
+button, .btn {
+    border: none;
+    padding: 0.7rem 1.5rem;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    position: relative;
+    overflow: hidden;
+}
+
+button::before, .btn::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+}
+
+button:hover::before, .btn:hover::before {
+    width: 300px;
+    height: 300px;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--primary-blue) 0%, var(--secondary-blue) 100%) !important;
+    color: white !important;
+    border: 2px solid var(--primary-blue) !important;
+    box-shadow: 0 4px 12px rgba(30, 58, 138, 0.3);
+}
+
+.btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(30, 58, 138, 0.4);
+    color: white !important;
+}
+
+.btn-success {
+    background: linear-gradient(135deg, var(--success-green) 0%, #059669 100%) !important;
+    color: white !important;
+    border: 2px solid var(--success-green) !important;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+
+.btn-success:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(16, 185, 129, 0.4);
+}
+
+.btn-warning {
+    background: linear-gradient(135deg, var(--accent-orange) 0%, #ea580c 100%) !important;
+    color: white !important;
+    border: 2px solid var(--accent-orange) !important;
+    box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3);
+}
+
+.btn-warning:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(249, 115, 22, 0.4);
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
+    color: white !important;
+    border: 2px solid #ef4444 !important;
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+}
+
+.btn-danger:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(239, 68, 68, 0.4);
+}
+
+.btn-info {
+    background: linear-gradient(135deg, var(--secondary-blue) 0%, #2563eb 100%) !important;
+    color: white !important;
+    border: 2px solid var(--secondary-blue) !important;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+}
+
+.btn-info:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(59, 130, 246, 0.4);
+    color: white !important;
+}
+
+.btn-secondary {
+    background: #64748b !important;
+    color: white !important;
+    border: 2px solid #64748b !important;
+}
+
+.btn-secondary:hover {
+    background: #475569 !important;
+    transform: translateY(-3px);
+}
+
+.btn-sm {
+    padding: 0.5rem 1rem;
+    font-size: 0.85rem;
+}
+
+.btn-lg {
+    padding: 1rem 2rem;
+    font-size: 1.1rem;
+}
+
+/* =============== TABLES =============== */
+.table {
+    background-color: white;
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    border: 1px solid #e0e0e0;
+}
+
+.table thead {
+    background: #000000;
+    color: white;
+}
+
+.table thead th {
+    border: none;
+    padding: 1rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+}
+
+.table tbody td {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid #e0e0e0;
+    vertical-align: middle;
+}
+
+.table tbody tr {
+    transition: all 0.3s ease;
+}
+
+.table tbody tr:hover {
+    background-color: #f5f5f5;
+    border-left: 4px solid #1e3a8a;
+    transform: scale(1.01);
+}
+
+.table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* =============== FORMS =============== */
+.form-control, .form-select {
+    border: 2px solid #e0e0e0 !important;
+    border-radius: 8px !important;
+    padding: 0.7rem 1rem !important;
+    transition: all 0.3s ease;
+    font-size: 0.95rem;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: #667eea !important;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1) !important;
+    background-color: #f8f9ff !important;
+}
+
+.form-label {
+    font-weight: 600;
+    color: #2c3e50;
+    margin-bottom: 0.5rem;
+    font-size: 0.95rem;
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+/* =============== ALERTS & MESSAGES =============== */
+.alert {
+    border: none;
+    border-radius: 8px;
+    border-left: 5px solid;
+}
+
+.alert-success {
+    background-color: #d4edda;
+    border-left-color: #28a745;
+    color: #155724;
+}
+
+.alert-danger {
+    background-color: #f8d7da;
+    border-left-color: #dc3545;
+    color: #721c24;
+}
+
+.alert-warning {
+    background-color: #fff3cd;
+    border-left-color: #ffc107;
+    color: #856404;
+}
+
+.alert-info {
+    background-color: #d1ecf1;
+    border-left-color: #17a2b8;
+    color: #0c5460;
+}
+
+.error {
+    color: #dc3545;
+    font-size: 0.85rem;
+    margin-top: 0.5rem;
+    font-weight: 500;
+}
+
+/* =============== BADGES & LABELS =============== */
+.badge {
+    padding: 0.5rem4px;
+    font-weight: 600;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.badge-primary {
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    color: white;
+    font-weight: 600;
+    padding: 0.5em 0.8em;
+}
+
+.badge-success {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+    font-weight: 600;
+    padding: 0.5em 0.8em;
+}
+
+.badge-warning {
+    background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+    color: #1e293b;
+    font-weight: 600;
+    padding: 0.5em 0.8em;
+}
+
+.badge-danger {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    color: white;
+    font-weight: 600;
+    padding: 0.5em 0.8em;
+}
+
+/* =============== FOOTER =============== */
+footer {
+    background: linear-gradient(90deg, #1a1a2e 0%, #16213e 100%);
+    color: #e0e0e0;
+    padding: 2rem 0;
+    margin-top: 3rem;
+    border-top: 2px solid #00d4ff;
+}
+
+footer a {
+    color: #00d4ff;
+    transition: all 0.3s ease;
+    text-decoration: none;
+}
+
+footer a:hover {
+    color: #33ddff;
+    text-decoration: underline;
+    text-shadow: 0 0 8px rgba(0, 212, 255, 0.5);
+}
+
+footer .text-muted {
+    color: #c0c0c0 !important;
+}
+
+footer small {
+    color: #d0d0d0;
+}
+
+/* =============== ANIMATIONS =============== */
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.card {
+    animation: slideIn 0.5s ease;
+}
+
+/* Stat card hover effects */
+.stat-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2) !important;
+}
+
+/* Quick action button hover effects */
+.d-grid a[href]:hover {
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2) !important;
+}
+
+/* Activity list item hover */
+.list-group-item:hover {
+    background: #f8fafc !important;
+    padding-left: 1.5rem !important;
+}
+
+/* Progress bar animation */
+.progress-bar {
+    transition: width 1s ease;
+}
+
+/* =============== UTILITY CLASSES =============== */
+.text-gradient {
+    color: #000000;
+    font-weight: 700;
+}
+
+.shadow-custom {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.border-gradient {
+    border-bottom: 3px solid #000000;
+}
+
+/* =============== RESPONSIVE =============== */
+@media (max-width: 768px) {
+    h1 {
+        font-size: 1.8rem;
+    }
+    
+    .card {
+        margin-bottom: 1rem;
+    }
+    
+    .btn {
+        width: 100%;
+        margin-bottom: 0.5rem;
+    }
+    
+    .d-grid.gap-2.d-md-flex {
+        flex-direction: column;
+    }
+}

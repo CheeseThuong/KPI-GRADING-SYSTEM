@@ -1,0 +1,218 @@
+<%- include('../partials/header.ejs') %>
+<%- include('../partials/navbar.ejs') %>
+
+<div class="container mt-5 mb-5">
+    <!-- Page Header with Gradient -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card shadow-custom" style="background: #ffffff; color: #000000; border: 2px solid #000000;">
+                <div class="card-body py-4">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h1 class="display-5 fw-bold mb-2">
+                                <i class="bi bi-people-fill"></i> Danh sách Giảng viên
+                            </h1>
+                            <p class="mb-0 lead">Quản lý thông tin giảng viên Đại học Thái Bình Dương</p>
+                        </div>
+                        <div class="col-md-4 text-md-end">
+                            <a href="/lecturers/create" class="btn btn-primary btn-lg fw-bold">
+                                <i class="bi bi-person-plus"></i> Thêm Giảng viên
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-6 col-lg-3">
+            <div class="card stat-card primary shadow-custom h-100">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2 text-muted"><i class="bi bi-people"></i> Tổng số</h6>
+                    <h2 class="card-title mb-0 fw-bold" style="color: #000000; font-size: 2.2rem;"><%= lecturers.length %></h2>
+                    <small class="text-muted mt-2 d-block">Giảng viên</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card stat-card success shadow-custom h-100">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2 text-muted"><i class="bi bi-mortarboard"></i> Tiến sĩ (TS)</h6>
+                    <h2 class="card-title mb-0 fw-bold" style="color: #333333; font-size: 2.2rem;"><%= lecturers.filter(l => l.degree && l.degree.includes('TS')).length %></h2>
+                    <small class="text-muted mt-2 d-block"><%= ((lecturers.filter(l => l.degree && l.degree.includes('TS')).length / lecturers.length * 100) || 0).toFixed(1) %>%</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card stat-card info shadow-custom h-100">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2 text-muted"><i class="bi bi-book"></i> Thạc sĩ (ThS)</h6>
+                    <h2 class="card-title mb-0 fw-bold" style="color: #444444; font-size: 2.2rem;"><%= lecturers.filter(l => l.degree === 'ThS').length %></h2>
+                    <small class="text-muted mt-2 d-block"><%= ((lecturers.filter(l => l.degree === 'ThS').length / lecturers.length * 100) || 0).toFixed(1) %>%</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card stat-card warning shadow-custom h-100">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2 text-muted"><i class="bi bi-star"></i> Trưởng Khoa</h6>
+                    <h2 class="card-title mb-0 fw-bold" style="color: #666666; font-size: 2.2rem;"><%= lecturers.filter(l => l.position && l.position.includes('Trưởng khoa')).length %></h2>
+                    <small class="text-muted mt-2 d-block"><%= ((lecturers.filter(l => l.position && l.position.includes('Trưởng khoa')).length / lecturers.length * 100) || 0).toFixed(1) %>%</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lecturers Table -->
+    <div class="card shadow-custom">
+        <div class="card-header" style="background: #000000;">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h5 class="mb-0 text-white fw-bold"><i class="bi bi-table"></i> Danh sách chi tiết</h5>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <div class="input-group input-group-sm" style="max-width: 300px; float: right;">
+                        <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                        <input type="text" class="form-control border-0" placeholder="Tìm kiếm giảng viên..." id="searchInput">
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped mb-0" id="lecturersTable">
+                    <thead style="background: #000000; color: white;">
+                        <tr>
+                            <th>#</th>
+                            <th>Họ tên</th>
+                            <th>Học vị</th>
+                            <th>Chức vụ</th>
+                            <th>Khoa</th>
+                            <th>Email</th>
+                            <th class="text-center">Tài khoản</th>
+                            <th class="text-center">Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (lecturers && lecturers.length > 0) { %>
+                            <% lecturers.forEach(function(lecturer, index) { %>
+                                <tr>
+                                    <td><strong><%= index + 1 %></strong></td>
+                                    <td>
+                                        <strong><%= lecturer.name %></strong>
+                                        <br>
+                                        <small class="text-muted">ID: <%= lecturer._id.toString().substring(0, 8) %>...</small>
+                                    </td>
+                                    <td>
+                                        <% if (lecturer.degree) { %>
+                                            <% if (lecturer.degree.includes('GS')) { %>
+                                                <span class="badge" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: white; font-weight: 600;"><%= lecturer.degree %></span>
+                                            <% } else if (lecturer.degree.includes('PGS')) { %>
+                                                <span class="badge" style="background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%); color: #1e293b; font-weight: 600;"><%= lecturer.degree %></span>
+                                            <% } else if (lecturer.degree.includes('TS')) { %>
+                                                <span class="badge" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; font-weight: 600;"><%= lecturer.degree %></span>
+                                            <% } else if (lecturer.degree === 'ThS') { %>
+                                                <span class="badge" style="background: #0891b2; color: white; font-weight: 600;"><%= lecturer.degree %></span>
+                                            <% } else { %>
+                                                <span class="badge bg-secondary"><%= lecturer.degree %></span>
+                                            <% } %>
+                                        <% } else { %>
+                                            <span class="badge bg-secondary">Chưa có</span>
+                                        <% } %>
+                                    </td>
+                                    <td>
+                                        <% if (lecturer.position && lecturer.position.includes('Trưởng khoa')) { %>
+                                            <span class="badge badge-primary"><i class="bi bi-star-fill"></i> <%= lecturer.position %></span>
+                                        <% } else if (lecturer.position && lecturer.position.includes('Thư ký')) { %>
+                                            <span class="badge bg-secondary"><%= lecturer.position %></span>
+                                        <% } else { %>
+                                            <small><%= lecturer.position || 'Chưa có' %></small>
+                                        <% } %>
+                                    </td>
+                                    <td><small class="text-muted"><%= lecturer.department %></small></td>
+                                    <td><small><a href="mailto:<%= lecturer.email %>" class="text-decoration-none"><%= lecturer.email %></a></small></td>
+                                    <td class="text-center">
+                                        <button type="button" class="btn btn-sm btn-outline-primary" onclick="generatePassword('<%= lecturer._id %>')" title="Tạo mật khẩu">
+                                            <i class="bi bi-key"></i>
+                                        </button>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <a href="/lecturers/<%= lecturer._id %>" class="btn btn-outline-secondary" title="Chi tiết">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                            <a href="/lecturers/edit/<%= lecturer._id %>" class="btn btn-outline-warning" title="Sửa">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <button type="button" class="btn btn-outline-danger" title="Xóa" onclick="confirmDelete('<%= lecturer._id %>')">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <% }); %>
+                        <% } else { %>
+                            <tr>
+                                <td colspan="7" class="text-center py-5">
+                                    <i class="bi bi-inbox fs-1 text-muted"></i>
+                                    <p class="text-muted mt-3 fs-5">Chưa có giảng viên nào. Hãy thêm mới!</p>
+                                </td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card-footer bg-light">
+            <small class="text-muted">
+                <i class="bi bi-info-circle"></i> Hiển thị <%= lecturers.length %> giảng viên
+            </small>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Script -->
+<script>
+function confirmDelete(id) {
+    if (confirm('Bạn có chắc chắn muốn xóa giảng viên này?')) {
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = `/lecturers/delete/${id}`;
+        document.body.appendChild(form);
+        form.submit();
+    }
+}
+
+// Generate Password Function
+function generatePassword(lecturerId) {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%';
+    let password = '';
+    for (let i = 0; i < 10; i++) {
+        password += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    
+    // Copy to clipboard
+    navigator.clipboard.writeText(password).then(() => {
+        alert(`Mật khẩu đã được tạo và sao chép vào clipboard:\n\n${password}\n\nVui lòng lưu mật khẩu này và gửi cho giảng viên.`);
+    }).catch(err => {
+        prompt('Mật khẩu đã được tạo. Nhấn Ctrl+C để sao chép:', password);
+    });
+}
+
+// Search Filter
+document.getElementById('searchInput')?.addEventListener('keyup', function() {
+    const filter = this.value.toLowerCase();
+    const rows = document.querySelectorAll('#lecturersTable tbody tr');
+    
+    rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        row.style.display = text.includes(filter) ? '' : 'none';
+    });
+});
+</script>
+
+<!-- Removed duplicate footer include - footer should only appear at the end of the file -->
+
+<%- include('../partials/footer.ejs') %>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng Ký Tài Khoản</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <%- include('../partials/header.ejs') %>
+    <%- include('../partials/navbar.ejs') %>
+
+    <div class="container">
+        <h2>Đăng Ký Tài Khoản Mới</h2>
+        
+        <% if (error && error.length > 0) { %>
+            <div class="alert alert-danger"><%= error %></div>
+        <% } %>
+        <% if (success && success.length > 0) { %>
+            <div class="alert alert-success"><%= success %></div>
+        <% } %>
+        
+        <form action="/auth/register" method="POST">
+            <div class="form-group">
+                <label for="username">Tên Đăng Nhập: <span style="color: red;">*</span></label>
+                <input type="text" id="username" name="username" placeholder="VD: nguyenvana" minlength="3" required autofocus>
+                <small>Tối thiểu 3 ký tự, không dấu</small>
+            </div>
+            <div class="form-group">
+                <label for="name">Họ và Tên: <span style="color: red;">*</span></label>
+                <input type="text" id="name" name="name" placeholder="VD: Nguyễn Văn A" required>
+            </div>
+            <div class="form-group">
+                <label for="email">Email: <span style="color: red;">*</span></label>
+                <input type="email" id="email" name="email" placeholder="VD: nguyenvana@pdu.edu.vn" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Mật Khẩu: <span style="color: red;">*</span></label>
+                <input type="password" id="password" name="password" placeholder="Tối thiểu 6 ký tự" minlength="6" required>
+            </div>
+            <div class="form-group">
+                <label for="confirmPassword">Xác Nhận Mật Khẩu: <span style="color: red;">*</span></label>
+                <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Nhập lại mật khẩu" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Đăng Ký</button>
+        </form>
+        <p style="margin-top: 15px;">Đã có tài khoản? <a href="/auth/login">Đăng Nhập ngay</a></p>
+    </div>
+
+    <%- include('../partials/footer.ejs') %>
+</body>
+</html>

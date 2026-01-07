@@ -1,0 +1,410 @@
+<%- include('../partials/header.ejs') %>
+<%- include('../partials/navbar.ejs') %>
+
+<div class="container mt-5 mb-5">
+    <!-- Page Header -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card shadow-custom" style="background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); color: white; border: none; border-radius: 15px;">
+                <div class="card-body py-4">
+                    <h1 class="display-5 fw-bold mb-2" style="color: white;">
+                        <i class="bi bi-file-earmark-bar-graph"></i> Báo cáo Đánh giá KPI
+                    </h1>
+                    <p class="mb-0 lead" style="color: white;">Thống kê và phân tích chi tiết kết quả đánh giá</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Statistics -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-6 col-lg-3">
+            <div class="card stat-card info shadow-custom h-100">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2 text-muted"><i class="bi bi-file-text"></i> Tổng đánh giá</h6>
+                    <h2 class="card-title mb-0 fw-bold" style="color: #444444; font-size: 2.5rem;"><%= grades.length %></h2>
+                    <small class="text-muted mt-2 d-block">Lần chấm điểm tổng cộng</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card stat-card success shadow-custom h-100">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2 text-muted"><i class="bi bi-star"></i> Điểm TB</h6>
+                    <h2 class="card-title mb-0 fw-bold" style="color: #333333; font-size: 2.5rem;">
+                        <%= grades.length > 0 ? (grades.reduce((sum, g) => sum + (g.total_score || 0), 0) / grades.length).toFixed(1) : '0.0' %>
+                    </h2>
+                    <small class="text-muted mt-2 d-block">Từ 10 điểm</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card stat-card warning shadow-custom h-100">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2 text-muted"><i class="bi bi-trophy"></i> Xuất sắc</h6>
+                    <h2 class="card-title mb-0 fw-bold" style="color: #666666; font-size: 2.5rem;">
+                        <%= grades.filter(g => (g.total_score || 0) >= 8.5).length %>
+                    </h2>
+                    <small class="text-muted mt-2 d-block">Điểm ≥ 8.5</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card stat-card primary shadow-custom h-100">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2 text-muted"><i class="bi bi-person-check"></i> Đạt chuẩn</h6>
+                    <h2 class="card-title mb-0 fw-bold" style="color: #007bff; font-size: 2.5rem;">
+                        <%= grades.filter(g => (g.total_score || 0) >= 5).length %>
+                    </h2>
+                    <small class="text-muted mt-2 d-block">Điểm ≥ 5.0</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="row mb-5">
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow-custom h-100">
+                <div class="card-header" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                    <h5 class="card-title mb-0 text-white fw-bold">
+                        <i class="bi bi-pie-chart"></i> Phân bố điểm đánh giá
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="scoreDistributionChart" height="100"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow-custom h-100">
+                <div class="card-header" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                    <h5 class="card-title mb-0 text-white fw-bold">
+                        <i class="bi bi-bar-chart-fill"></i> Top Giảng viên
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="topLecturersChart" height="100"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detailed Table -->
+    <div class="card shadow-custom mb-5">
+        <div class="card-header" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h5 class="mb-0 text-white fw-bold"><i class="bi bi-table"></i> Danh sách chi tiết</h5>
+                </div>
+                <div class="col-md-4 text-md-end">
+                    <button class="btn btn-sm btn-light fw-bold" onclick="window.print()">
+                        <i class="bi bi-printer"></i> In báo cáo
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped mb-0">
+                    <thead style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white;">
+                        <tr>
+                            <th>#</th>
+                            <th>Giảng viên</th>
+                            <th>Khoa</th>
+                            <th><i class="bi bi-star-fill"></i> Điểm</th>
+                            <th>Xếp loại</th>
+                            <th>Chi tiết</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (grades && grades.length > 0) { %>
+                            <% grades.forEach((grade, index) => { %>
+                                <tr>
+                                    <td><strong><%= index + 1 %></strong></td>
+                                    <td><strong><%= grade.lecturer ? grade.lecturer.name : 'N/A' %></strong></td>
+                                    <td><small><%= grade.lecturer && grade.lecturer.department ? grade.lecturer.department : 'N/A' %></small></td>
+                                    <td>
+                                        <% const score = grade.total_score || 0; %>
+                                        <% if (score >= 8.5) { %>
+                                            <span class="badge" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); font-size: 0.9rem;">
+                                                <%= score.toFixed(2) %>
+                                            </span>
+                                        <% } else if (score >= 7) { %>
+                                            <span class="badge bg-success" style="font-size: 0.9rem;">
+                                                <%= score.toFixed(2) %>
+                                            </span>
+                                        <% } else if (score >= 5) { %>
+                                            <span class="badge bg-warning text-dark" style="font-size: 0.9rem;">
+                                                <%= score.toFixed(2) %>
+                                            </span>
+                                        <% } else { %>
+                                            <span class="badge bg-danger" style="font-size: 0.9rem;">
+                                                <%= score.toFixed(2) %>
+                                            </span>
+                                        <% } %>
+                                    </td>
+                                    <td>
+                                        <% if (score >= 8.5) { %>
+                                            <span class="badge" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);">Xuất sắc</span>
+                                        <% } else if (score >= 7) { %>
+                                            <span class="badge bg-success">Tốt</span>
+                                        <% } else if (score >= 5) { %>
+                                            <span class="badge bg-warning text-dark">Bình thường</span>
+                                        <% } else { %>
+                                            <span class="badge bg-danger">Yếu</span>
+                                        <% } %>
+                                    </td>
+                                    <td>
+                                        <small>
+                                            Giờ dạy: <%= grade.teaching_hours || 0 %> | 
+                                            Nghiên cứu: <%= grade.research_papers || 0 %>
+                                        </small>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        <% } else { %>
+                            <tr>
+                                <td colspan="6" class="text-center py-5">
+                                    <i class="bi bi-inbox fs-1 text-muted"></i>
+                                    <p class="text-muted mt-3">Chưa có dữ liệu báo cáo</p>
+                                    <a href="/grades/create" class="btn btn-primary mt-2">
+                                        <i class="bi bi-plus-circle"></i> Tạo đánh giá đầu tiên
+                                    </a>
+                                </td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card-footer bg-light">
+            <small class="text-muted">
+                <i class="bi bi-info-circle"></i> Báo cáo được cập nhật: <%= new Date().toLocaleString('vi-VN') %>
+            </small>
+        </div>
+    </div>
+
+    <!-- Export Options -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card shadow-custom">
+                <div class="card-header" style="background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);">
+                    <h5 class="card-title mb-0 text-white"><i class="bi bi-download"></i> Xuất dữ liệu</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex gap-2 flex-wrap">
+                        <button type="button" class="btn btn-danger" onclick="exportToPDF()">
+                            <i class="bi bi-file-pdf"></i> Xuất PDF
+                        </button>
+                        <button type="button" class="btn btn-success" onclick="exportToExcel()">
+                            <i class="bi bi-file-earmark-spreadsheet"></i> Xuất Excel
+                        </button>
+                        <button type="button" class="btn btn-info" onclick="exportToCSV()">
+                            <i class="bi bi-filetype-csv"></i> Xuất CSV
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="window.print()">
+                            <i class="bi bi-printer"></i> In báo cáo
+                        </button>
+                    </div>
+                    <small class="text-muted d-block mt-3">
+                        <i class="bi bi-info-circle"></i> Chọn định dạng để tải xuống báo cáo
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js Scripts -->
+<script>
+    // Score Distribution Chart
+    const ctx1 = document.getElementById('scoreDistributionChart');
+    if (ctx1) {
+        const grades = <%- JSON.stringify(grades.map(g => ({ total_score: g.total_score || 0, lecturer: g.lecturer }))) %>;
+        
+        const excellent = grades.filter(g => g.total_score >= 8.5).length;
+        const good = grades.filter(g => g.total_score >= 7 && g.total_score < 8.5).length;
+        const average = grades.filter(g => g.total_score >= 5 && g.total_score < 7).length;
+        const poor = grades.filter(g => g.total_score < 5).length;
+        
+        new Chart(ctx1, {
+            type: 'doughnut',
+            data: {
+                labels: ['Xuất sắc (≥8.5)', 'Tốt (7-8.5)', 'Bình thường (5-7)', 'Cần cải thiện (<5)'],
+                datasets: [{
+                    data: [excellent, good, average, poor],
+                    backgroundColor: ['#11998e', '#667eea', '#ffc107', '#dc3545'],
+                    borderColor: '#fff',
+                    borderWidth: 3
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { 
+                        position: 'bottom', 
+                        labels: { 
+                            padding: 20, 
+                            font: { size: 12, weight: 'bold' } 
+                        } 
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const label = context.label || '';
+                                const value = context.parsed;
+                                const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : 0;
+                                return label + ': ' + value + ' (' + percentage + '%)';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // Top Lecturers Chart
+    const ctx2 = document.getElementById('topLecturersChart');
+    if (ctx2) {
+        const grades = <%- JSON.stringify(grades.map(g => ({ 
+            total_score: g.total_score || 0, 
+            lecturer: g.lecturer 
+        }))) %>;
+        
+        // Sort by score and get top 10
+        const topGrades = grades
+            .filter(g => g.lecturer && g.lecturer.name)
+            .sort((a, b) => b.total_score - a.total_score)
+            .slice(0, 10);
+        
+        const labels = topGrades.map(g => g.lecturer.name);
+        const scores = topGrades.map(g => g.total_score);
+        
+        new Chart(ctx2, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Điểm KPI',
+                    data: scores,
+                    backgroundColor: [
+                        '#667eea', '#764ba2', '#11998e', '#38ef7d', '#4facfe',
+                        '#00f2fe', '#f093fb', '#4facfe', '#667eea', '#764ba2'
+                    ],
+                    borderRadius: 8,
+                    borderWidth: 2,
+                    borderColor: '#fff'
+                }]
+            },
+            options: { 
+                responsive: true, 
+                indexAxis: 'y',
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return 'Điểm: ' + context.parsed.x.toFixed(2);
+                            }
+                        }
+                    }
+                },
+                scales: { 
+                    x: { 
+                        beginAtZero: true, 
+                        max: 10,
+                        ticks: { font: { weight: 'bold' } },
+                        grid: { color: 'rgba(0,0,0,0.05)' }
+                    },
+                    y: {
+                        ticks: { font: { size: 11 } }
+                    }
+                }
+            }
+        });
+    }
+
+    // Export Functions
+    function exportToCSV() {
+        const grades = <%- JSON.stringify(grades.map(g => ({
+            stt: 0,
+            ten: g.lecturer ? g.lecturer.name : 'N/A',
+            khoa: g.lecturer && g.lecturer.department ? g.lecturer.department : 'N/A',
+            diem: g.total_score || 0,
+            gio_day: g.teaching_hours || 0,
+            nghien_cuu: g.research_papers || 0
+        }))) %>;
+        
+        // Add STT
+        grades.forEach((g, i) => g.stt = i + 1);
+        
+        // Create CSV content
+        let csv = '\uFEFF'; // BOM for UTF-8
+        csv += 'STT,Giảng viên,Khoa,Điểm KPI,Giờ dạy,Bài nghiên cứu,Xếp loại\n';
+        
+        grades.forEach(g => {
+            const xepLoai = g.diem >= 8.5 ? 'Xuất sắc' : g.diem >= 7 ? 'Tốt' : g.diem >= 5 ? 'Bình thường' : 'Yếu';
+            csv += `${g.stt},"${g.ten}","${g.khoa}",${g.diem.toFixed(2)},${g.gio_day},${g.nghien_cuu},"${xepLoai}"\n`;
+        });
+        
+        // Download
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(blob);
+        link.setAttribute('href', url);
+        link.setAttribute('download', `Bao_Cao_KPI_${new Date().toISOString().split('T')[0]}.csv`);
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+    
+    function exportToExcel() {
+        // Use CSV format but with .xls extension (Excel can open CSV files)
+        const grades = <%- JSON.stringify(grades.map(g => ({
+            stt: 0,
+            ten: g.lecturer ? g.lecturer.name : 'N/A',
+            khoa: g.lecturer && g.lecturer.department ? g.lecturer.department : 'N/A',
+            diem: g.total_score || 0,
+            gio_day: g.teaching_hours || 0,
+            nghien_cuu: g.research_papers || 0
+        }))) %>;
+        
+        grades.forEach((g, i) => g.stt = i + 1);
+        
+        let html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">';
+        html += '<head><meta charset="utf-8"><style>table { border-collapse: collapse; } th, td { border: 1px solid #000; padding: 8px; text-align: left; }</style></head>';
+        html += '<body><table>';
+        html += '<tr><th colspan="7" style="text-align:center; font-size:18px; font-weight:bold;">BÁO CÁO ĐÁNH GIÁ KPI</th></tr>';
+        html += '<tr><th colspan="7" style="text-align:center;">Ngày xuất: ' + new Date().toLocaleDateString('vi-VN') + '</th></tr>';
+        html += '<tr><th>STT</th><th>Giảng viên</th><th>Khoa</th><th>Điểm KPI</th><th>Giờ dạy</th><th>Bài nghiên cứu</th><th>Xếp loại</th></tr>';
+        
+        grades.forEach(g => {
+            const xepLoai = g.diem >= 8.5 ? 'Xuất sắc' : g.diem >= 7 ? 'Tốt' : g.diem >= 5 ? 'Bình thường' : 'Yếu';
+            html += `<tr><td>${g.stt}</td><td>${g.ten}</td><td>${g.khoa}</td><td>${g.diem.toFixed(2)}</td><td>${g.gio_day}</td><td>${g.nghien_cuu}</td><td>${xepLoai}</td></tr>`;
+        });
+        
+        html += '</table></body></html>';
+        
+        const blob = new Blob(['\uFEFF' + html], { type: 'application/vnd.ms-excel' });
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(blob);
+        link.setAttribute('href', url);
+        link.setAttribute('download', `Bao_Cao_KPI_${new Date().toISOString().split('T')[0]}.xls`);
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+    
+    function exportToPDF() {
+        // Use browser's print to PDF functionality
+        alert('Sử dụng chức năng "In" của trình duyệt và chọn "Save as PDF" để xuất file PDF.\n\nHoặc nhấn Ctrl+P (Windows) / Cmd+P (Mac).');
+        window.print();
+    }
+</script>
+
+<%- include('../partials/footer.ejs') %>

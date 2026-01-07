@@ -1,0 +1,566 @@
+<%- include('partials/header') %>
+<%- include('partials/navbar') %>
+
+<div class="container mt-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-lg border-0" style="background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); border-radius: 15px; overflow: hidden;">
+                <div class="card-body py-4">
+                    <h1 class="display-5 fw-bold mb-2 text-white">
+                        <i class="bi bi-speedometer2"></i> Bảng Điều Khiển
+                    </h1>
+                    <p class="lead mb-0 text-white opacity-90" style="font-size: 1rem;">Chào mừng đến với hệ thống đánh giá KPI cho giảng viên tại Đại học Thái Bình Dương.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row g-3 mb-4">
+        <!-- Card 1: Total Lecturers -->
+        <div class="col-md-6 col-lg-3">
+            <div class="card stat-card primary shadow-lg h-100 border-0" style="border-radius: 15px; transition: transform 0.3s ease, box-shadow 0.3s ease;">
+                <div class="card-body" style="background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div class="flex-grow-1">
+                            <h6 class="card-subtitle mb-2" style="color: #1e3a8a;">
+                                <i class="bi bi-people-fill"></i> Tổng số giảng viên
+                            </h6>
+                            <h2 class="card-title mb-0 fw-bold" style="color: #1e3a8a; font-size: 2.5rem;">
+                                <%= typeof totalLecturers !== 'undefined' ? totalLecturers : 0 %>
+                            </h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card 2: Total KPIs -->
+        <div class="col-md-6 col-lg-3">
+            <div class="card stat-card success shadow-lg h-100 border-0" style="border-radius: 15px; transition: transform 0.3s ease, box-shadow 0.3s ease;">
+                <div class="card-body" style="background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div class="flex-grow-1">
+                            <h6 class="card-subtitle mb-2" style="color: #065f46;">
+                                <i class="bi bi-bar-chart-fill"></i> Tổng số KPI
+                            </h6>
+                            <h2 class="card-title mb-0 fw-bold" style="color: #065f46; font-size: 2.5rem;">
+                                <%= typeof totalKPIs !== 'undefined' ? totalKPIs : 0 %>
+                            </h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card 3: Total Grades -->
+        <div class="col-md-6 col-lg-3">
+            <div class="card stat-card warning shadow-lg h-100 border-0" style="border-radius: 15px; transition: transform 0.3s ease, box-shadow 0.3s ease;">
+                <div class="card-body" style="background: linear-gradient(135deg, #fed7aa 0%, #fdba74 100%);">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div class="flex-grow-1">
+                            <h6 class="card-subtitle mb-2" style="color: #7c2d12;">
+                                <i class="bi bi-clipboard-data-fill"></i> Tổng số đánh giá
+                            </h6>
+                            <h2 class="card-title mb-0 fw-bold" style="color: #7c2d12; font-size: 2.5rem;">
+                                <%= typeof totalGrades !== 'undefined' ? totalGrades : 0 %>
+                            </h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card 4: Average Score -->
+        <div class="col-md-6 col-lg-3">
+            <div class="card stat-card info shadow-lg h-100 border-0" style="border-radius: 15px; transition: transform 0.3s ease, box-shadow 0.3s ease;">
+                <div class="card-body" style="background: linear-gradient(135deg, #fde68a 0%, #fcd34d 100%);">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div class="flex-grow-1">
+                            <h6 class="card-subtitle mb-2" style="color: #78350f;">
+                                <i class="bi bi-star-fill"></i> Điểm TB
+                            </h6>
+                            <h2 class="card-title mb-0 fw-bold" style="color: #78350f; font-size: 2.5rem;">
+                                8.2
+                            </h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="row mb-3">
+        <!-- Chart 1: KPI Distribution -->
+        <div class="col-lg-6 mb-3">
+            <div class="card shadow-lg h-100 border-0" style="border-radius: 15px;">
+                <div class="card-header py-2" style="background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); border-radius: 15px 15px 0 0;">
+                    <h5 class="card-title mb-0 text-white">
+                        <i class="bi bi-graph-up"></i> Phân bố điểm KPI
+                    </h5>
+                </div>
+                <div class="card-body py-2">
+                    <canvas id="kpiDistributionChart" height="60"></canvas>
+                </div>
+            </div>
+        </div>
+        <!-- Chart 2: Department Performance -->
+        <div class="col-lg-6 mb-3">
+            <div class="card shadow-lg h-100 border-0" style="border-radius: 15px;">
+                <div class="card-header py-2" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); border-radius: 15px 15px 0 0;">
+                    <h5 class="card-title mb-0 text-white">
+                        <i class="bi bi-building"></i> Hiệu suất theo khoa
+                    </h5>
+                </div>
+                <div class="card-body py-2">
+                    <canvas id="departmentChart" style="height: 350px;"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activities & Quick Actions -->
+    <div class="row mb-3">
+        <div class="col-lg-8 mb-3">
+            <div class="card shadow-lg h-100 border-0" style="border-radius: 15px;">
+                <div class="card-header py-2" style="background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); border-radius: 15px 15px 0 0;">
+                    <h5 class="card-title mb-0 text-white">
+                        <i class="bi bi-clock-history"></i> Hoạt động gần đây
+                    </h5>
+                </div>
+                <div class="card-body py-2">
+                    <div class="list-group list-group-flush">
+                        <% if (recentActivities && recentActivities.length > 0) { %>
+                            <% recentActivities.forEach(activity => { 
+                                const badge = getBadgeStyle(activity.action);
+                            %>
+                                <div class="list-group-item border-0 d-flex justify-content-between align-items-center py-2" style="transition: background 0.3s;">
+                                    <div>
+                                        <h6 class="mb-1" style="color: #1e3a8a;"><%= activity.description %></h6>
+                                        <small class="text-muted"><i class="bi bi-clock me-1"></i><%= getRelativeTime(activity.createdAt) %></small>
+                                    </div>
+                                    <span class="badge rounded-pill" style="background: <%= badge.bg %>; color: <%= badge.color %>;"><%= badge.text %></span>
+                                </div>
+                            <% }); %>
+                        <% } else { %>
+                            <div class="list-group-item border-0 text-center py-4">
+                                <i class="bi bi-inbox fs-3 text-muted"></i>
+                                <p class="text-muted mt-2 mb-0">Chưa có hoạt động nào</p>
+                            </div>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="col-lg-4">
+            <div class="card shadow-lg h-100 border-0" style="border-radius: 15px;">
+                <div class="card-header py-2" style="background: linear-gradient(135deg, #f97316 0%, #ea580c 100%); border-radius: 15px 15px 0 0;">
+                    <h5 class="card-title mb-0 text-white">
+                        <i class="bi bi-lightning-fill"></i> Thao tác nhanh
+                    </h5>
+                </div>
+                <div class="card-body py-2">
+                    <div class="d-grid gap-2">
+                        <a href="/lecturers/create" class="btn d-flex align-items-center justify-content-center" style="background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); border: none; color: white; font-weight: 600; border-radius: 10px; transition: all 0.3s; padding: 0.75rem;">
+                            <i class="bi bi-person-plus me-2"></i> Thêm Giảng viên
+                        </a>
+                        <a href="/kpis/create" class="btn d-flex align-items-center justify-content-center" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); border: none; color: white; font-weight: 600; border-radius: 10px; transition: all 0.3s; padding: 0.75rem;">
+                            <i class="bi bi-plus-circle me-2"></i> Tạo KPI mới
+                        </a>
+                        <a href="/grades" class="btn d-flex align-items-center justify-content-center" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); border: none; color: white; font-weight: 600; border-radius: 10px; transition: all 0.3s; padding: 0.75rem;">
+                            <i class="bi bi-clipboard-check me-2"></i> Chấm điểm
+                        </a>
+                        <a href="/grades/report" class="btn d-flex align-items-center justify-content-center" style="background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%); border: none; color: white; font-weight: 600; border-radius: 10px; transition: all 0.3s; padding: 0.75rem;">
+                            <i class="bi bi-file-earmark-bar-graph me-2"></i> Xem báo cáo
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Performance Metrics -->
+    <div class="row mb-3">
+        <div class="col-12">
+            <div class="card shadow-lg border-0" style="border-radius: 15px;">
+                <div class="card-header py-2" style="background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); border-radius: 15px 15px 0 0;">
+                    <h5 class="card-title mb-0 text-white">
+                        <i class="bi bi-speedometer2"></i> Chỉ số hiệu suất
+                    </h5>
+                </div>
+                <div class="card-body py-2">
+                    <div class="row text-center">
+                        <div class="col-md-3 mb-3">
+                            <div class="progress mb-2" style="height: 25px; border-radius: 12px;">
+                                <div class="progress-bar" role="progressbar" style="width: 85%; background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);" aria-valuenow="85" aria-valuemin="0" aria-valuemax="100">
+                                    <strong>85%</strong>
+                                </div>
+                            </div>
+                            <p class="mb-0"><strong>Tỉ lệ hoàn thành</strong></p>
+                            <small class="text-muted">Giảng viên đã đánh giá</small>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="progress mb-2" style="height: 25px; border-radius: 12px;">
+                                <div class="progress-bar" role="progressbar" style="width: 72%; background: linear-gradient(135deg, #10b981 0%, #059669 100%);" aria-valuenow="72" aria-valuemin="0" aria-valuemax="100">
+                                    <strong>72%</strong>
+                                </div>
+                            </div>
+                            <p class="mb-0"><strong>Mục tiêu KPI</strong></p>
+                            <small class="text-muted">Đạt được mục tiêu</small>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="progress mb-2" style="height: 25px; border-radius: 12px;">
+                                <div class="progress-bar" role="progressbar" style="width: 58%; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);" aria-valuenow="58" aria-valuemin="0" aria-valuemax="100">
+                                    <strong>58%</strong>
+                                </div>
+                            </div>
+                            <p class="mb-0"><strong>Xuất sắc</strong></p>
+                            <small class="text-muted">Đánh giá xuất sắc (>8.5)</small>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="progress mb-2" style="height: 25px; border-radius: 12px;">
+                                <div class="progress-bar" role="progressbar" style="width: 92%; background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);" aria-valuenow="92" aria-valuemin="0" aria-valuemax="100">
+                                    <strong>92%</strong>
+                                </div>
+                            </div>
+                            <p class="mb-0"><strong>Dữ liệu hợp lệ</strong></p>
+                            <small class="text-muted">Thông tin đầy đủ</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+    <!-- Statistics Cards -->
+    <div class="row g-4 mb-5">
+        <!-- Card 1: Total Lecturers -->
+        <div class="col-md-6 col-lg-3">
+            <div class="card stat-card primary shadow-custom h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div class="flex-grow-1">
+                            <h6 class="card-subtitle mb-2 text-muted">
+                                <i class="bi bi-people-fill"></i> Tổng số giảng viên
+                            </h6>
+                            <h2 class="card-title mb-0 fw-bold" style="color: #007bff; font-size: 2.5rem;">
+                                <%= typeof totalLecturers !== 'undefined' ? totalLecturers : 0 %>
+                            </h2>
+                        </div>
+                    </div>
+                    <div class="mt-3 pt-3 border-top">
+                        <small class="text-muted">
+                            <i class="bi bi-arrow-up"></i> 12% tăng từ tháng trước
+                        </small>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-0">
+                    <a href="/lecturers" class="text-primary text-decoration-none fw-bold">
+                        Xem danh sách <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card 2: Total KPIs -->
+        <div class="col-md-6 col-lg-3">
+            <div class="card stat-card success shadow-custom h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div class="flex-grow-1">
+                            <h6 class="card-subtitle mb-2 text-muted">
+                                <i class="bi bi-bar-chart-fill"></i> Tổng số KPI
+                            </h6>
+                            <h2 class="card-title mb-0 fw-bold" style="color: #28a745; font-size: 2.5rem;">
+                                <%= typeof totalKPIs !== 'undefined' ? totalKPIs : 0 %>
+                            </h2>
+                        </div>
+                    </div>
+                    <div class="mt-3 pt-3 border-top">
+                        <small class="text-muted">
+                            <i class="bi bi-arrow-up"></i> 8% tăng từ tháng trước
+                        </small>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-0">
+                    <a href="/kpis" class="text-success text-decoration-none fw-bold">
+                        Quản lý KPI <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card 3: Total Grades -->
+        <div class="col-md-6 col-lg-3">
+            <div class="card stat-card warning shadow-custom h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div class="flex-grow-1">
+                            <h6 class="card-subtitle mb-2 text-muted">
+                                <i class="bi bi-clipboard-data-fill"></i> Tổng số đánh giá
+                            </h6>
+                            <h2 class="card-title mb-0 fw-bold" style="color: #ffc107; font-size: 2.5rem;">
+                                <%= typeof totalGrades !== 'undefined' ? totalGrades : 0 %>
+                            </h2>
+                        </div>
+                    </div>
+                    <div class="mt-3 pt-3 border-top">
+                        <small class="text-muted">
+                            <i class="bi bi-arrow-up"></i> 5% tăng từ tháng trước
+                        </small>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-0">
+                    <a href="/grades" class="text-warning text-decoration-none fw-bold">
+                        Xem báo cáo <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card 4: Average Score -->
+        <div class="col-md-6 col-lg-3">
+            <div class="card stat-card info shadow-custom h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div class="flex-grow-1">
+                            <h6 class="card-subtitle mb-2 text-muted">
+                                <i class="bi bi-star-fill"></i> Điểm TB
+                            </h6>
+                            <h2 class="card-title mb-0 fw-bold" style="color: #17a2b8; font-size: 2.5rem;">
+                                8.2
+                            </h2>
+                        </div>
+                    </div>
+                    <div class="mt-3 pt-3 border-top">
+                        <small class="text-muted">
+                            <i class="bi bi-arrow-up"></i> Từ 100 đánh giá
+                        </small>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-0">
+                    <a href="#" class="text-info text-decoration-none fw-bold">
+                        Chi tiết <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js Script -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    // Academic color palette
+    const academicColors = {
+        primaryBlue: '#1e3a8a',
+        secondaryBlue: '#3b82f6',
+        accentOrange: '#f97316',
+        successGreen: '#10b981',
+        warningYellow: '#fbbf24',
+        dangerRed: '#ef4444',
+        purple: '#8b5cf6',
+        cyan: '#06b6d4',
+        pink: '#ec4899',
+        emerald: '#059669'
+    };
+
+    // Chart 1: KPI Distribution (Doughnut Chart)
+    const ctx1 = document.getElementById('kpiDistributionChart');
+    if (ctx1) {
+        // Chỉ hiển thị chart nếu có dữ liệu grades
+        const totalGradesCount = <%= typeof totalGrades !== 'undefined' ? totalGrades : 0 %>;
+        
+        if (totalGradesCount > 0) {
+            // TODO: Lấy data thực từ server thay vì hard-code
+            // Hiện tại dùng data mẫu để demo, cần implement API để lấy phân bố thực
+            new Chart(ctx1, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Xuất sắc (8.5-10)', 'Tốt (7-8.5)', 'Bình thường (5-7)', 'Cần cải thiện (<5)'],
+                    datasets: [{
+                        data: [35, 45, 15, 5],
+                        backgroundColor: [
+                            academicColors.successGreen,    // Xuất sắc - Green
+                            academicColors.secondaryBlue,   // Tốt - Blue
+                            academicColors.warningYellow,   // Bình thường - Yellow
+                            academicColors.dangerRed        // Cần cải thiện - Red
+                        ],
+                        borderColor: ['#fff', '#fff', '#fff', '#fff'],
+                        borderWidth: 4,
+                        hoverBorderWidth: 6,
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                font: { 
+                                    size: 13, 
+                                    weight: 'bold',
+                                    family: "'Inter', 'Segoe UI', sans-serif"
+                                },
+                                color: academicColors.primaryBlue,
+                                usePointStyle: true,
+                                pointStyle: 'circle'
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(30, 58, 138, 0.95)',
+                            titleColor: '#fff',
+                            bodyColor: '#fff',
+                            borderColor: academicColors.accentOrange,
+                            borderWidth: 2,
+                            padding: 12,
+                            bodyFont: {
+                                size: 14,
+                                weight: 'bold'
+                            },
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.parsed || 0;
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = ((value / total) * 100).toFixed(1);
+                                    return label + ': ' + value + '% (' + percentage + '%)';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        } else {
+            // Hiển thị thông báo không có dữ liệu
+            ctx1.parentElement.innerHTML = '<div class="text-center py-5"><i class="bi bi-inbox fs-1 text-muted"></i><p class="text-muted mt-3">Chưa có dữ liệu đánh giá</p></div>';
+        }
+    }
+
+    // Chart 2: Department Performance (Bar Chart)
+    const ctx2 = document.getElementById('departmentChart');
+    if (ctx2) {
+        const totalGradesCount = <%= typeof totalGrades !== 'undefined' ? totalGrades : 0 %>;
+        
+        if (totalGradesCount > 0) {
+            // TODO: Lấy data thực từ server thay vì hard-code
+            new Chart(ctx2, {
+                type: 'bar',
+                data: {
+                    labels: ['CNTT', 'Thiết kế', 'Khoa học cơ bản', 'Kinh tế', 'Luật', 'Du lịch', 'Ngôn ngữ'],
+                    datasets: [{
+                        label: 'Điểm KPI Trung bình',
+                        data: [8.5, 7.8, 8.2, 8.8, 7.5, 8.0, 8.3],
+                        backgroundColor: [
+                            academicColors.primaryBlue,     // CNTT
+                            academicColors.accentOrange,    // Thiết kế
+                            academicColors.successGreen,    // Khoa học
+                            academicColors.purple,          // Kinh tế
+                            academicColors.cyan,            // Luật
+                            academicColors.warningYellow,   // Du lịch
+                            academicColors.pink             // Ngôn ngữ
+                        ],
+                        borderRadius: 8,
+                        borderSkipped: false,
+                        hoverBackgroundColor: [
+                            academicColors.secondaryBlue,
+                            '#ea580c',
+                            academicColors.emerald,
+                            '#7c3aed',
+                            '#0891b2',
+                            '#f59e0b',
+                            '#db2777'
+                        ],
+                        barThickness: 35
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'y',
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            max: 10,
+                            grid: {
+                                color: 'rgba(30, 58, 138, 0.1)',
+                                lineWidth: 1
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    return value.toFixed(1);
+                                },
+                                font: {
+                                    size: 13,
+                                    weight: 'bold',
+                                    family: "'Inter', 'Segoe UI', sans-serif"
+                                },
+                                color: academicColors.primaryBlue
+                            }
+                        },
+                        y: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                font: {
+                                    size: 13,
+                                    weight: '600',
+                                    family: "'Inter', 'Segoe UI', sans-serif"
+                                },
+                                color: academicColors.primaryBlue
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top',
+                            labels: {
+                                font: {
+                                    size: 13,
+                                    weight: 'bold',
+                                    family: "'Inter', 'Segoe UI', sans-serif"
+                                },
+                                color: academicColors.primaryBlue,
+                                padding: 15,
+                                usePointStyle: true,
+                                pointStyle: 'rectRounded'
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(30, 58, 138, 0.95)',
+                            titleColor: '#fff',
+                            bodyColor: '#fff',
+                            borderColor: academicColors.accentOrange,
+                            borderWidth: 2,
+                            padding: 12,
+                            bodyFont: {
+                                size: 14,
+                                weight: 'bold'
+                            },
+                            callbacks: {
+                                label: function(context) {
+                                    return 'Điểm TB: ' + context.parsed.y.toFixed(2);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        } else {
+            // Hiển thị thông báo không có dữ liệu
+            ctx2.parentElement.innerHTML = '<div class="text-center py-5"><i class="bi bi-inbox fs-1 text-muted"></i><p class="text-muted mt-3">Chưa có dữ liệu đánh giá</p></div>';
+        }
+    }
+</script>
+
+<%- include('partials/footer') %>

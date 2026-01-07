@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chỉnh Sửa KPI</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <%- include('../partials/header') %>
+    <%- include('../partials/navbar') %>
+
+    <div class="container mt-4">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card shadow-sm">
+                    <div class="card-header" style="background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); color: white;">
+                        <h2 class="mb-0"><i class="fas fa-edit me-2"></i>Chỉnh Sửa KPI</h2>
+                    </div>
+                    <div class="card-body p-4">
+                        <% if (error) { %>
+                            <div class="alert alert-danger" role="alert">
+                                <i class="bi bi-exclamation-triangle"></i> <%= error %>
+                            </div>
+                        <% } %>
+
+                        <form action="/kpis/edit/<%= kpi._id %>" method="POST">
+                            <div class="mb-3">
+                                <label for="lecturer_name" class="form-label fw-bold">
+                                    <i class="fas fa-user-tie me-2" style="color: #3b82f6;"></i>Chọn Giảng Viên:
+                                </label>
+                                <select class="form-select" id="lecturer_name" name="lecturer_name" required>
+                                    <option value="" disabled>-- Chọn giảng viên --</option>
+                                    <% if (lecturers && lecturers.length > 0) { %>
+                                        <% lecturers.forEach(lecturer => { %>
+                                            <option value="<%= lecturer.name %>" <%= kpi.lecturer_name === lecturer.name ? 'selected' : '' %>>
+                                                <%= lecturer.name %> - <%= lecturer.department || 'N/A' %>
+                                            </option>
+                                        <% }); %>
+                                    <% } else { %>
+                                        <option value="" disabled>Không có giảng viên nào</option>
+                                    <% } %>
+                                </select>
+                                <div class="form-text">
+                                    <i class="fas fa-info-circle"></i> Chọn giảng viên từ danh sách có sẵn
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="teaching_hours" class="form-label fw-bold">
+                                    <i class="fas fa-clock me-2" style="color: #10b981;"></i>Giờ Giảng Dạy:
+                                </label>
+                                <input type="number" class="form-control" id="teaching_hours" name="teaching_hours" 
+                                       min="0" step="0.5" value="<%= kpi.teaching_hours %>" placeholder="Nhập số giờ giảng dạy" required>
+                                <div class="form-text">
+                                    <i class="fas fa-info-circle"></i> Số giờ giảng dạy trong kỳ
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="research_papers" class="form-label fw-bold">
+                                    <i class="fas fa-file-alt me-2" style="color: #f97316;"></i>Số Bài Nghiên Cứu:
+                                </label>
+                                <input type="number" class="form-control" id="research_papers" name="research_papers" 
+                                       min="0" value="<%= kpi.research_papers %>" placeholder="Nhập số bài nghiên cứu" required>
+                                <div class="form-text">
+                                    <i class="fas fa-info-circle"></i> Số bài nghiên cứu đã công bố
+                                </div>
+                            </div>
+
+                            <div class="alert alert-info">
+                                <i class="bi bi-calculator"></i> 
+                                <strong>Điểm hiện tại:</strong> <%= kpi.total_score.toFixed(2) %> điểm
+                            </div>
+                            
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary btn-lg" 
+                                        style="background: linear-gradient(135deg, #3b82f6 0%, #1e3a8a 100%); border: none;">
+                                    <i class="fas fa-save me-2"></i>Cập Nhật KPI
+                                </button>
+                                <a href="/kpis" class="btn btn-outline-secondary">
+                                    <i class="fas fa-arrow-left me-2"></i>Quay lại danh sách
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <%- include('../partials/footer') %>
+</body>
+</html>

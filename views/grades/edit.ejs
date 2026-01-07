@@ -1,0 +1,112 @@
+<%- include('../partials/header.ejs') %>
+<%- include('../partials/navbar.ejs') %>
+
+<div class="container mt-5 mb-5">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-custom" style="background: #ffffff; color: #000000; border: 2px solid #000000;">
+                <div class="card-body py-4">
+                    <h1 class="display-5 fw-bold mb-2">
+                        <i class="bi bi-pencil-square"></i> Chỉnh Sửa Đánh Giá
+                    </h1>
+                    <p class="mb-0 lead">Cập nhật điểm KPI cho giảng viên</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Form -->
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card shadow-custom">
+                <div class="card-header" style="background: #000000;">
+                    <h5 class="card-title mb-0 text-white">
+                        <i class="bi bi-clipboard-data"></i> Thông tin đánh giá
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <% if (error) { %>
+                        <div class="alert alert-danger" role="alert">
+                            <i class="bi bi-exclamation-triangle"></i> <%= error %>
+                        </div>
+                    <% } %>
+
+                    <form action="/grades/edit/<%= grade._id %>" method="POST">
+                        <div class="mb-4">
+                            <label for="lecturerId" class="form-label fw-bold">
+                                <i class="bi bi-person"></i> Chọn Giảng viên
+                            </label>
+                            <select class="form-select form-select-lg" id="lecturerId" name="lecturerId" required>
+                                <option value="">-- Chọn giảng viên --</option>
+                                <% lecturers.forEach(lecturer => { %>
+                                    <option value="<%= lecturer._id %>" <%= grade.lecturer && grade.lecturer._id.toString() === lecturer._id.toString() ? 'selected' : '' %>>
+                                        <%= lecturer.name %> - <%= lecturer.department || 'N/A' %>
+                                    </option>
+                                <% }); %>
+                            </select>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="teachingHours" class="form-label fw-bold">
+                                <i class="bi bi-clock"></i> Số giờ giảng dạy
+                            </label>
+                            <input 
+                                type="number" 
+                                class="form-control form-control-lg" 
+                                id="teachingHours" 
+                                name="teachingHours" 
+                                min="0"
+                                step="0.5"
+                                value="<%= grade.teaching_hours %>"
+                                placeholder="Nhập số giờ giảng dạy"
+                                required
+                            >
+                            <small class="text-muted">Hệ số: 0.5 điểm/giờ</small>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="researchPapers" class="form-label fw-bold">
+                                <i class="bi bi-journal-text"></i> Số bài nghiên cứu <span class="text-muted">(Không bắt buộc)</span>
+                            </label>
+                            <input 
+                                type="number" 
+                                class="form-control form-control-lg" 
+                                id="researchPapers" 
+                                name="researchPapers" 
+                                min="0"
+                                value="<%= grade.research_papers || 0 %>"
+                                placeholder="Nhập số bài nghiên cứu (nếu có)"
+                            >
+                            <small class="text-muted">Hệ số: 1.5 điểm/bài. Để trống hoặc nhập 0 nếu không có.</small>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <i class="bi bi-calculator"></i> 
+                            <strong>Điểm hiện tại:</strong> <%= grade.total_score.toFixed(2) %> điểm
+                        </div>
+
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i> 
+                            <strong>Công thức tính điểm:</strong> 
+                            <ul class="mb-0 mt-2">
+                                <li>Tổng điểm = (Giờ giảng dạy × 0.5) + (Bài nghiên cứu × 1.5)</li>
+                            </ul>
+                        </div>
+
+                        <div class="d-flex gap-3 mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg flex-grow-1">
+                                <i class="bi bi-check-circle"></i> Cập nhật
+                            </button>
+                            <a href="/grades" class="btn btn-secondary btn-lg">
+                                <i class="bi bi-x-circle"></i> Hủy
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/footer.ejs') %>

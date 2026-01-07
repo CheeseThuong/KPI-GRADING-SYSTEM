@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tạo KPI Mới</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <%- include('../partials/header') %>
+    <%- include('../partials/navbar') %>
+
+    <div class="container mt-4">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card shadow-sm">
+                    <div class="card-header" style="background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);">
+                        <h2 class="mb-0" style="color: white;"><i class="fas fa-chart-line me-2"></i>Tạo KPI Mới</h2>
+                    </div>
+                    <div class="card-body p-4">
+                        <form action="/kpis" method="POST">
+                            <!-- Bộ lọc theo Khoa -->
+                            <div class="mb-3">
+                                <label for="departmentFilter" class="form-label fw-bold">
+                                    <i class="fas fa-building me-2" style="color: #8b5cf6;"></i>Chọn Khoa:
+                                </label>
+                                <select class="form-select" id="departmentFilter" onchange="filterLecturers()">
+                                    <option value="">-- Tất cả các khoa --</option>
+                                </select>
+                                <div class="form-text">
+                                    <i class="fas fa-filter"></i> Lọc giảng viên theo khoa để dễ tìm kiếm
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="lecturer_name" class="form-label fw-bold">
+                                    <i class="fas fa-user-tie me-2" style="color: #3b82f6;"></i>Chọn Giảng Viên:
+                                </label>
+                                <select class="form-select" id="lecturer_name" name="lecturer_name" required>
+                                    <option value="" disabled selected>-- Chọn giảng viên --</option>
+                                    <% if (lecturers && lecturers.length > 0) { %>
+                                        <% lecturers.forEach(lecturer => { %>
+                                            <option value="<%= lecturer.name %>" data-department="<%= lecturer.department || '' %>">
+                                                <%= lecturer.name %> - <%= lecturer.department || 'N/A' %>
+                                            </option>
+                                        <% }); %>
+                                    <% } else { %>
+                                        <option value="" disabled>Không có giảng viên nào</option>
+                                    <% } %>
+                                </select>
+                                <div class="form-text">
+                                    <i class="fas fa-info-circle"></i> <span id="lecturerCount">Hiển thị <%= lecturers.length %> giảng viên</span>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="teaching_hours" class="form-label fw-bold">
+                                    <i class="fas fa-clock me-2" style="color: #10b981;"></i>Giờ Giảng Dạy:
+                                </label>
+                                <input type="number" class="form-control" id="teaching_hours" name="teaching_hours" 
+                                       min="0" step="0.5" placeholder="Nhập số giờ giảng dạy" required>
+                                <div class="form-text">
+                                    <i class="fas fa-info-circle"></i> Số giờ giảng dạy trong kỳ
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="research_papers" class="form-label fw-bold">
+                                    <i class="fas fa-file-alt me-2" style="color: #f97316;"></i>Số Bài Nghiên Cứu:
+                                </label>
+                                <input type="number" class="form-control" id="research_papers" name="research_papers" 
+                                       min="0" placeholder="Nhập số bài nghiên cứu" required>
+                                <div class="form-text">
+                                    <i class="fas fa-info-circle"></i> Số bài nghiên cứu đã công bố
+                                </div>
+                            </div>
+                            
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary btn-lg" 
+                                        style="background: linear-gradient(135deg, #3b82f6 0%, #1e3a8a 100%); border: none;">
+                                    <i class="fas fa-plus-circle me-2"></i>Tạo KPI
+                                </button>
+                                <a href="/kpis" class="btn btn-outline-secondary">
+                                    <i class="fas fa-arrow-left me-2"></i>Quay lại danh sách
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    // Populate department filter
+    document.addEventListener('DOMContentLoaded', function() {
+        const lecturerSelect = document.getElementById('lecturer_name');
+        const departmentFilter = document.getElementById('departmentFilter');
+        const departments = new Set();
+        
+        // Collect unique departments
+        Array.from(lecturerSelect.options).forEach(option => {
+            if (option.value && !option.disabled && option.dataset.department) {
+                departments.add(option.dataset.department);
+            }
+        });
+        
+        // Add departments to filter
+        Array.from(departments).sort().forEach(dept => {
+            const option = document.createElement('option');
+            option.value = dept;
+            option.textContent = dept;
+            departmentFilter.appendChild(option);
+        });
+    });
+
+    function filterLecturers() {
+        const departmentFilter = document.getElementById('departmentFilter');
+        const lecturerSelect = document.getElementById('lecturer_name');
+        const selectedDept = departmentFilter.value;
+        const lecturerCount = document.getElementById('lecturerCount');
+        
+        let visibleCount = 0;
+        
+        Array.from(lecturerSelect.options).forEach(option => {
+            if (option.value === '' || option.disabled) {
+                option.style.display = '';
+                return;
+            }
+            
+            if (selectedDept === '' || option.dataset.department === selectedDept) {
+                option.style.display = '';
+                visibleCount++;
+            } else {
+                option.style.display = 'none';
+            }
+        });
+        
+        // Reset selection if current selection is hidden
+        const currentOption = lecturerSelect.options[lecturerSelect.selectedIndex];
+        if (lecturerSelect.value && currentOption && currentOption.style.display === 'none') {
+            lecturerSelect.value = '';
+        }
+        
+        lecturerCount.textContent = `Hiển thị ${visibleCount} giảng viên`;
+    }
+    </script>
+
+    <%- include('../partials/footer') %>
+</body>
+</html>
